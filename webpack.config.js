@@ -45,6 +45,11 @@ function getDependenciesFromNpm(mod) {
     return list;
   }
   for (const m of Object.keys(deps)) {
+    // Module installé mais réclamé par personne (ex. undici-types, optionnel de développement ajouté au
+    // lock par npm) : « npm list -only prod » le liste quand même. Il n'a rien à faire dans le paquet.
+    if (deps[m].extraneous) {
+      continue;
+    }
     list.push(m);
     list = list.concat(getDependenciesFromNpm(deps[m]));
   }

@@ -49,7 +49,7 @@ const fichier = path.join(racine, `${nom}-${buildNumber}.vsix`);
 
 console.log(`Construction du paquet : ${path.relative(racine, fichier)}`);
 
-// vsce n'est pas une dépendance locale : on passe par npx, qui prend l'installation globale si elle existe.
+// vsce est une dépendance locale figée (@vscode/vsce 4.1.1, devDependencies) : npx la prend dans node_modules.
 // Sous Windows, npx est un .cmd : Node refuse de le lancer sans « shell: true » (EINVAL).
 // Avec le shell, une seule chaîne de commande : un tableau d'arguments déclenche l'avertissement
 // DEP0190 de Node 24 (arguments collés sans protection).

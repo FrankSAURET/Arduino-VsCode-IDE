@@ -7,6 +7,16 @@
 5. ⏳ Avertissement DEP0190 : même correctif à reporter dans `scripts/publier.mjs` (et `package.mjs` s'il existe) des trois autres extensions de Frank (script commun), chacune dans sa propre session.
 
 
+# v2026.11.1.50 — Publication par Trusted Publishing, plus aucun PAT
+
+1. ✅ **PAT supprimés** (consigne de la session Kablix, 02/12/2026) : la publication passe par [publier.yml](.github/workflows/publier.yml) (GitHub Actions, OIDC, environnement `marketplace`), déclenché par une étiquette `v<version>`. Marketplace puis Open VSX, `--skip-duplicate`, garde-fous étiquette = version et tête du CHANGELOG datée.
+2. ✅ **[publier.mjs](scripts/publier.mjs)** repris de Kablix : ne publie plus, vérifie puis pose et envoie l'étiquette ; `--dry-run` construit le `.vsix`. `OPTIONS_PAQUET = []`. Correctif DEP0190 (`enLigne`) gardé pour l'essai.
+3. ✅ **`@vscode/vsce` 4.1.1** et **`ovsx` 1.3.0** en devDependencies exactes (OIDC vérifié dans `oidc.js` : `api-version=7.2-preview.1`). Commentaire de [package.mjs](scripts/package.mjs) corrigé (vsce désormais locale).
+4. ✅ **[CLAUDE.md](CLAUDE.md)** créé : section « Publication — Trusted Publishing, AUCUN PAT ».
+5. ℹ️ Aucun flux existant ne publiait par PAT : `build.yml` construit seulement, rien à neutraliser.
+6. ✅ **[webpack.config.js](webpack.config.js)** : l'ajout de vsce/ovsx a mis dans le lock `undici-types` (optionnel de développement, réclamé par personne) ; `npm list -only prod` le liste « extraneous » et `node_modules-webpack` tentait de l'empaqueter (échec « Entry module not found »). Les modules `extraneous` sont désormais ignorés. Essai `npm run publier -- --dry-run` : `.vsix` construit (190 fichiers, 2,09 Mo).
+7. ⏳ **À faire par Frank sur les sites** : politique Trusted Publishing Marketplace (éditeur electropol-fr) et open-vsx.org — dépôt `FrankSAURET/Arduino-VsCode-IDE`, flux `publier.yml`, environnement `marketplace`.
+
 # v2026.11.1.49 — Publication 2026.11.1 faite, avertissement DEP0190
 
 1. ✅ **2026.11.1 publiée** le 21/11/2026 sur le Marketplace et sur Open VSX (`npm run publier`, lancé par Frank). Lots .46 à .48 en ligne.
