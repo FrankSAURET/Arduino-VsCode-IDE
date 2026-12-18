@@ -7,8 +7,8 @@
 5. ⏳ Avertissement DEP0190 : même correctif à reporter dans `scripts/publier.mjs` (et `package.mjs` s'il existe) des trois autres extensions de Frank (script commun), chacune dans sa propre session.
 6. ⬜ Croquis `.pde` (v2026.11.1.51) : ouvrir un dossier contenant seulement un `.pde`, vérifier coloration, boutons de la barre d'éditeur, vérification, téléversement et IntelliSense.
 7. ⬜ Signaler un problème (v2026.11.1.52) : Paramètres → bouton *Signaler un problème*, « Enregistrer une copie… » puis lire le zip ; envoi réel → mail reçu avec sujet `[Kablix 2026.11.1] [Arduino] …` ; canal « Arduino — suivi » présent dans la sortie après l'envoi.
-8. ⏳ Script de réception partagé avec Kablix : le sujet et le corps du mail disent « Kablix ». À faire dans une session Kablix : `outils/signaler-probleme/Code.gs` lit le champ `produit` (déjà envoyé par cette extension) pour le sujet, le nom du zip et le corps, puis nouvelle version du déploiement (URL inchangée).
-9. ⏳ Veille du fork communautaire : #180 (13/12/2026, repli sur `compile_commands.json` quand arduino-cli réutilise le croquis en cache) à examiner.
+8. ⬜ Script de réception partagé avec Kablix : `Code.gs` lit désormais `produit` (Kablix e5b246d, 18/12/2026). Reste à Frank : le redéployer (script.google.com → coller `Code.gs` → Déployer → Gérer les déploiements → crayon → Version « Nouvelle version » ; jamais « Nouveau déploiement »), puis envoi réel → sujet `[Arduino VsCode IDE 2026.11.1] …`. Ensuite, côté Claude : retirer le préfixe `[Arduino] ` de `resume` dans `src/signaler/signaler.ts` (doublon).
+9. ⏳ Veille du fork communautaire : #180 (13/12/2026, repli sur `compile_commands.json` quand arduino-cli réutilise le croquis en cache) à reprendre avec #99 (`readSketchCompileCommand`, que nous n'avons pas) ; en attente de l'accord de Frank.
 10. ⬜ Renommer en .ino (v2026.11.1.53) : clic droit sur un `.pde` (explorateur, onglet) → *Arduino : Renommer le croquis en .ino* ; onglet ouvert conservé, Ctrl+Z annule, `arduino.yaml` (`sketch`) mis à jour ; refus si le `.ino` existe déjà.
 
 
