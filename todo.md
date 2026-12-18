@@ -23,6 +23,7 @@
 2. ✅ **CHANGELOG daté** : `Date de publication : 18 décembre 2026`.
 3. ℹ️ **Traductions** : seul le français existe (`bundle.l10n.fr.json`), déjà à jour au fil des lots.
 4. ✅ `npm run build:ext` et `npm run lint` passent. Publication lancée par `npm run publier` (étiquette `v2026.12.0`).
+5. ✅ **Premier essai refusé par `npm ci`** (Node 22 / npm 10 du flux `publier.yml`) : lock écrit par npm 11, sans les `@types/node` facultatifs imbriqués sous `ovsx` et `cross-keychain`. Lock régénéré par `npx npm@10 install --package-lock-only` ; `ci --dry-run` passe sous npm 10 et npm 11. Étiquette retirée puis reposée.
 
 
 # v2026.11.1.56 — Journal des actions joint par défaut
