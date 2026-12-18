@@ -43,7 +43,11 @@ jobs:
         with:
           node-version: 22
 
-      - run: npm ci                 # lance aussi le postinstall (dépendances de src/views) ; vsce et ovsx viennent du lock
+      # Sans scripts, comme build.yml : sinon usb-detection se recompile (node-gyp 6, incompatible
+      # avec Node 22 et Python 3.14). Son binaire ne sert pas : usbDetectionLoader ne le charge que
+      # sur l'ABI 93. Le postinstall sautant aussi, la webview s'installe à part.
+      - run: npm ci --ignore-scripts   # vsce et ovsx viennent du lock
+      - run: npm ci --prefix src/views
 
       - name: Vérifier que l'étiquette correspond à package.json
         run: |

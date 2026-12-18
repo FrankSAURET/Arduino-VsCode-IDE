@@ -16,6 +16,11 @@
 14. ✅ Même chose dans Kablix : fait par un Claude lancé dans son dossier (Kablix `693d836`, v2026.12.2.356, recette dans son todo).
 15. ⬜ Analyse en base seule (v2026.12.0.58) : supprimer `.vscode/c_cpp_properties.json`, Ctrl+Alt+I → la sortie Arduino montre `--only-compilation-database`, pas de `--clean`, aucune ligne `avr-g++ … .o`, puis « IntelliSense configuration updated » ; le fichier est recréé (includes des bibliothèques, `cppStandard`). Puis *Vérifier* : la compilation reprend le cache. Sur ESP32 (avec l'item 4) : `ARDUINO_CORE_BUILD` absent des `defines` ; en clangd, `-UARDUINO_CORE_BUILD` dans `.clangd`.
 
+# v2026.12.0.59 — Flux de publication : `npm ci` sans scripts
+
+1. ✅ **Échec de `npm ci` dans [publier.yml](.github/workflows/publier.yml)** (travail 50315740377) : usb-detection, sans binaire précompilé pour Node 22, se recompilait avec node-gyp 6.1.0, qui plante sous Python 3.14 (`Cannot assign to read only property 'cflags'`). Installation désormais en `--ignore-scripts`, comme `build.yml`, puis `npm ci --prefix src/views` pour remplacer le postinstall sauté. Binaire usb-detection inutile : `usbDetectionLoader` ne le charge que sur l'ABI 93.
+2. ℹ️ Branche Copilot `copilot/fix-publier-github-actions-job` non fusionnée : partie d'un état antérieur, elle annulait le lot .58.
+
 # v2026.12.0.58 — Analyse IntelliSense sans compiler (fork communautaire #99 et #180)
 
 1. ✅ **Base seule pour les deux moteurs** ([arduino.ts](src/arduino/arduino.ts)) : l'analyse passe `--only-compilation-database` aussi pour l'extension C/C++ (avant : clangd seul). arduino-cli détecte les bibliothèques et écrit `compile_commands.json` sans compiler ni lier.
