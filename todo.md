@@ -20,7 +20,8 @@
 
 1. ✅ **Échec de `npm ci` dans [publier.yml](.github/workflows/publier.yml)** (travail 50315740377) : usb-detection, sans binaire précompilé pour Node 22, se recompilait avec node-gyp 6.1.0, qui plante sous Python 3.14 (`Cannot assign to read only property 'cflags'`). Installation désormais en `--ignore-scripts`, comme `build.yml`, puis `npm ci --prefix src/views` pour remplacer le postinstall sauté. Binaire usb-detection inutile : `usbDetectionLoader` ne le charge que sur l'ABI 93.
 2. ✅ Lot IntelliSense (.58) publié avec 2026.12.0 (non parue après l'échec) : section 2026.12.1 du CHANGELOG fusionnée dans 2026.12.0, parties remises dans l'ordre (Retiré avant Correction). Étiquette `v2026.12.0` reposée.
-3. ℹ️ Branche Copilot `copilot/fix-publier-github-actions-job` non fusionnée : partie d'un état antérieur, elle annulait le lot .58.
+3. ⏳ Publication 2026.12.0 (travail 50319908769) : Marketplace ✅ en ligne ; Open VSX refusé, « No trusted publisher matches the presented token ». Frank : vérifier https://open-vsx.org/user-settings/trusted-publishers (dépôt `FrankSAURET/Arduino-VsCode-IDE`, flux `publier.yml`, environnement `marketplace`), puis Claude relance `gh run rerun 50319908769 --failed`.
+4. ℹ️ Branche Copilot `copilot/fix-publier-github-actions-job` non fusionnée : partie d'un état antérieur, elle annulait le lot .58.
 
 # v2026.12.0.58 — Analyse IntelliSense sans compiler (fork communautaire #99 et #180)
 
