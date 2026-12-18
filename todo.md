@@ -11,7 +11,7 @@
 9. ⏳ Veille du fork communautaire : #180 (13/12/2026, repli sur `compile_commands.json` quand arduino-cli réutilise le croquis en cache) à reprendre avec #99 (`readSketchCompileCommand`, que nous n'avons pas) ; en attente de l'accord de Frank.
 10. ⬜ Renommer en .ino (v2026.11.1.53) : clic droit sur un `.pde` (explorateur, onglet) → *Arduino : Renommer le croquis en .ino* ; onglet ouvert conservé, Ctrl+Z annule, `arduino.yaml` (`sketch`) mis à jour ; refus si le `.ino` existe déjà.
 11. ⬜ Journal des actions (v2026.11.1.54) : *Signaler un problème* → *Voir le journal* ouvre `actions-<date>.log` (ligne « Session ouverte », puis une ligne par commande lancée) ; « Enregistrer une copie… » case décochée → aucun `journaux/actions/` dans le zip, case cochée → présent. Effacement : renommer un fichier en `actions-20261201T000000.log` puis relancer VS Code → disparu.
-12. 🔧 Même journal dans Kablix : lancé le 18/12/2026 par un Claude dans le dossier de Kablix (consigne et résultat dans le scratchpad de la session). Vérifier son enregistrement git.
+12. ✅ Même journal dans Kablix : fait par un Claude lancé dans son dossier (Kablix `abe187b`, v2026.12.2.353, recette ⬜ dans son todo).
 
 
 # v2026.11.1.54 — Journal des actions tenu à chaque session, joint sur demande
