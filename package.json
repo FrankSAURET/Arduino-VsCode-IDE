@@ -4,7 +4,7 @@
   "description": "CLI-based Arduino IDE with a user-friendly interface and full translation",
   "private": true,
   "version": "2026.11.1",
-  "buildNumber": "2026.11.1.50",
+  "buildNumber": "2026.11.1.51",
   "publisher": "electropol-fr",
   "preview": true,
   "engines": {
@@ -35,6 +35,7 @@
   ],
   "activationEvents": [
     "workspaceContains:**/*.ino",
+    "workspaceContains:**/*.pde",
     "onDebug"
   ],
   "main": "./out/src/extension",
@@ -162,22 +163,22 @@
     "menus": {
       "editor/title": [
         {
-          "when": "resourceExtname == .ino",
+          "when": "resourceExtname == .ino || resourceExtname == .pde",
           "command": "arduino.verify",
           "group": "navigation@-4"
         },
         {
-          "when": "resourceExtname == .ino",
+          "when": "resourceExtname == .ino || resourceExtname == .pde",
           "command": "arduino.upload",
           "group": "navigation@-3"
         },
         {
-          "when": "resourceExtname == .ino",
+          "when": "resourceExtname == .ino || resourceExtname == .pde",
           "command": "arduino.openSerialTracer",
           "group": "navigation@-1"
         },
         {
-          "when": "resourceExtname == .ino",
+          "when": "resourceExtname == .ino || resourceExtname == .pde",
           "command": "arduino.openSerialMonitor",
           "group": "navigation@-2"
         }
@@ -690,7 +691,8 @@
       {
         "id": "cpp",
         "extensions": [
-          ".ino"
+          ".ino",
+          ".pde"
         ]
       }
     ],

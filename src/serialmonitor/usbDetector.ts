@@ -79,7 +79,7 @@ export class UsbDetector {
                 const openEditor = vscode.window.activeTextEditor;
                 if (ArduinoWorkspace.rootPath && (
                     util.fileExistsSync(path.join(ArduinoWorkspace.rootPath, ARDUINO_CONFIG_FILE))
-                    || (openEditor && openEditor.document.fileName.endsWith(".ino")))) {
+                    || (openEditor && util.isSketchFileName(openEditor.document.fileName)))) {
                 if (!bd) {
                     ArduinoContext.boardManager.updatePackageIndex(deviceDescriptor.indexFile).then((shouldLoadPackageContent) => {
                         const ignoreBoards = VscodeSettings.getInstance().ignoreBoards || [];

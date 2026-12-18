@@ -184,7 +184,14 @@ export function cp(src, dest) {
  * @argument {string} filePath
  */
 export function isArduinoFile(filePath): boolean {
-    return fileExistsSync(filePath) && (path.extname(filePath) === ".ino" || path.extname(filePath) === ".pde");
+    return fileExistsSync(filePath) && isSketchFileName(filePath);
+}
+
+/**
+ * Croquis Arduino d'après le seul nom (.ino, ou .pde d'avant Arduino 1.0), sans accès disque.
+ */
+export function isSketchFileName(filePath: string): boolean {
+    return /\.(ino|pde)$/i.test(filePath);
 }
 
 /**

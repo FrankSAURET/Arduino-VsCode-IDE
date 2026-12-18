@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## Version 2026.12.0
+
+- Date de publication : prochaine publication
+
+### Nouveauté
+
+- **Les croquis `.pde` (Arduino d'avant 1.0) sont traités comme les `.ino`.** Coloration syntaxique Arduino, boutons *Vérifier*, *Téléverser*, moniteur et traceur série dans la barre de l'éditeur, activation de l'extension à l'ouverture d'un dossier qui en contient, détection du croquis principal et IntelliSense (clangd compris)
+
 ## Version 2026.11.1
 
 - Date de publication : 21 novembre 2026

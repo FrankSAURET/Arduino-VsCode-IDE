@@ -5,6 +5,17 @@
 3. ⬜ Téléversement ignoré pendant une analyse (v2026.11.0.46) : confirmer sur un poste avec Kablix, lire les lignes « Analyse IntelliSense automatique (cause : …) » de la sortie Arduino.
 4. ⬜ ESP32 3.x IntelliSense (v2026.11.1.48) : sur un poste avec le cœur esp32 3.x, régénérer IntelliSense (Ctrl+Alt+I) et vérifier `includePath` (en-têtes ESP-IDF), `forcedInclude` et `cppStandard` de `c_cpp_properties.json`. À faire avec l'item 1.
 5. ⏳ Avertissement DEP0190 : même correctif à reporter dans `scripts/publier.mjs` (et `package.mjs` s'il existe) des trois autres extensions de Frank (script commun), chacune dans sa propre session.
+6. ⬜ Croquis `.pde` (v2026.11.1.51) : ouvrir un dossier contenant seulement un `.pde`, vérifier coloration, boutons de la barre d'éditeur, vérification, téléversement et IntelliSense.
+
+
+# v2026.11.1.51 — Fichiers .pde traités comme les .ino
+
+1. ✅ **[package.json](package.json)** : `.pde` ajouté au langage `cpp` (grammaire Arduino), aux conditions des boutons `editor/title` et aux `activationEvents` (`workspaceContains:**/*.pde`).
+2. ✅ **[util.ts](src/common/util.ts)** : nouvelle `isSketchFileName` (`/\.(ino|pde)$/i`, sans accès disque) ; `isArduinoFile` s'en sert. Remplace les `endsWith(".ino")` de [extension.ts](src/extension.ts) (avertissement hors espace de travail, activation, changement d'éditeur) et de [usbDetector.ts](src/serialmonitor/usbDetector.ts).
+3. ✅ **Recherche du croquis** : `**/*.{ino,pde}` dans `resolveMainSketch` ([deviceContext.ts](src/deviceContext.ts)) et `openPrimarySketch` ([extension.ts](src/extension.ts)).
+4. ✅ **clangd** ([cppSupport.ts](src/arduino/cppSupport.ts)) : entrée générée `.ino.cpp` ou `.pde.cpp`, sources `.ino` et `.pde` du croquis reprises.
+5. ℹ️ Le renommage automatique `.pde` → `.ino` (réglage `arduino.allowPDEFiletype`) reste inerte : package.json déclare `arduino.openPDEFiletype`, le code lit `allowPDEFiletype`, la clé n'existe donc jamais. Non touché.
+6. ✅ `npm run build:ext` et `npm run lint` passent.
 
 
 # v2026.11.1.50 — Publication par Trusted Publishing, plus aucun PAT

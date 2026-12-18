@@ -161,7 +161,7 @@ export async function activate(context: vscode.ExtensionContext) {
     // Show a warning message if the working file is not under the workspace folder.
     // People should know the extension might not work appropriately, they should look for the doc to get started.
     const openEditor = vscode.window.activeTextEditor;
-    if (openEditor && openEditor.document.fileName.endsWith(".ino")) {
+    if (openEditor && util.isSketchFileName(openEditor.document.fileName)) {
         const workingFile = path.normalize(openEditor.document.fileName);
         const workspaceFolder = (vscode.workspace && ArduinoWorkspace.rootPath) || "";
         if (!workspaceFolder || workingFile.indexOf(path.normalize(workspaceFolder)) < 0) {
@@ -236,7 +236,7 @@ export async function activate(context: vscode.ExtensionContext) {
     };
 
     const openPrimarySketch = async (): Promise<boolean> => {
-        const inoFiles = await vscode.workspace.findFiles("**/*.ino", undefined, 1);
+        const inoFiles = await vscode.workspace.findFiles("**/*.{ino,pde}", undefined, 1);
         if (!inoFiles.length) {
             return false;
         }
@@ -669,7 +669,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
     if (ArduinoWorkspace.rootPath && (
         util.fileExistsSync(path.join(ArduinoWorkspace.rootPath, ARDUINO_CONFIG_FILE))
-        || (openEditor && openEditor.document.fileName.endsWith(".ino")))) {
+        || (openEditor && util.isSketchFileName(openEditor.document.fileName)))) {
         (async () => {
             await applyConfiguredArduinoTheme();
             if (!arduinoContextModule.default.initialized) {
@@ -686,7 +686,7 @@ export async function activate(context: vscode.ExtensionContext) {
         const activeEditor = vscode.window.activeTextEditor;
         if (activeEditor && ((path.basename(activeEditor.document.fileName) === path.basename(ARDUINO_CONFIG_FILE)
             && path.basename(path.dirname(activeEditor.document.fileName)) === ".vscode")
-            || activeEditor.document.fileName.endsWith(".ino")
+            || util.isSketchFileName(activeEditor.document.fileName)
         )) {
             await applyConfiguredArduinoTheme();
             if (!arduinoContextModule.default.initialized) {

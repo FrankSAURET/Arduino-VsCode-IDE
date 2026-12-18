@@ -7,6 +7,7 @@ import * as vscode from "vscode";
 
 import * as constants from "../common/constants";
 import { arduinoChannel } from "../common/outputChannel";
+import * as util from "../common/util";
 import { ArduinoWorkspace } from "../common/workspace";
 
 export const CPPTOOLS_EXTENSION_ID = "ms-vscode.cpptools";
@@ -281,16 +282,17 @@ export function addSketchEntries(entries: ICompileCommand[], _rootPath: string, 
     const known = new Set(entries.map((entry) => path.resolve(entry.file).toLowerCase()));
 
     for (const entry of entries) {
-        if (!/\.ino\.cpp$/i.test(entry.file)) {
+        // Croquis principal en .pde : le fichier généré peut s'appeler <nom>.pde.cpp.
+        if (!/\.(ino|pde)\.cpp$/i.test(entry.file)) {
             continue;
         }
 
-        // Tous les .ino du croquis partagent la ligne de commande du .ino.cpp :
+        // Tous les .ino/.pde du croquis partagent la ligne de commande du .ino.cpp :
         // le CLI les a concaténés dans ce seul fichier de traduction.
         let sources: string[] = [];
         try {
             sources = fs.readdirSync(sketchDir)
-                .filter((name) => /\.ino$/i.test(name))
+                .filter((name) => util.isSketchFileName(name))
                 .map((name) => path.join(sketchDir, name));
         } catch {
             continue;

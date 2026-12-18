@@ -319,7 +319,7 @@ export class DeviceContext implements IDeviceContext, vscode.Disposable {
      * to make sure that any changes are synched to the configuration file.
      */
     public async resolveMainSketch() {
-        await vscode.workspace.findFiles("**/*.ino", null)
+        await vscode.workspace.findFiles("**/*.{ino,pde}", null)
             .then(async (fileUris) => {
                 // Also look for .cpp sketches when no .ino is found
                 if (fileUris.length === 0) {
