@@ -14,7 +14,7 @@
 12. ✅ Même journal dans Kablix : fait par un Claude lancé dans son dossier (Kablix `abe187b`, v2026.12.2.353, recette ⬜ dans son todo).
 13. ⬜ Bibliothèques du dossier supplémentaire (v2026.11.1.55) : sur le poste élève, *Gestionnaire de bibliothèques* → filtre *Installées* → les bibliothèques du `arduino.customLibraryPath` apparaissent ; compiler un croquis qui en utilise une (sortie verbeuse : `--libraries <dossier>`).
 14. ⬜ Case journal cochée par défaut (v2026.11.1.56) : *Signaler un problème* → *Joindre le journal des actions* déjà cochée.
-15. 🔧 Même chose dans Kablix : Claude lancé dans son dossier (18/12/2026), résultat à vérifier.
+15. ✅ Même chose dans Kablix : fait par un Claude lancé dans son dossier (Kablix `693d836`, v2026.12.2.356, recette dans son todo).
 
 
 # v2026.11.1.56 — Journal des actions joint par défaut
