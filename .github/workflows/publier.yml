@@ -43,7 +43,10 @@ jobs:
         with:
           node-version: 22
 
-      - run: npm ci                 # lance aussi le postinstall (dépendances de src/views) ; vsce et ovsx viennent du lock
+      # Évite la recompilation native de usb-detection, incompatible avec Node 22.
+      # Le postinstall étant désactivé, installer aussi les dépendances de la webview.
+      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts --prefix src/views
 
       - name: Vérifier que l'étiquette correspond à package.json
         run: |
@@ -80,7 +83,7 @@ jobs:
         run: |
           VERSION=$(node -p "require('./package.json').version")
           echo "VSIX=arduino-vscode-ide-${VERSION}.vsix" >> "$GITHUB_ENV"
-          npx vsce package --out "arduino-vscode-ide-${VERSION}.vsix"
+          npx vsce package --no-dependencies --out "arduino-vscode-ide-${VERSION}.vsix"
 
       # Trace de ce qui part en ligne, téléchargeable depuis la page du travail.
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
