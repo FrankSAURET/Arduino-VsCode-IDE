@@ -5,6 +5,7 @@ import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
 import * as winston from "winston";
+import { note } from "../signaler/suivi";
 import UserNotificationTransport from "./user-notification-transport";
 
 export enum LogLevel {
@@ -100,6 +101,8 @@ function traceErrorOrWarning(level: string, message: string, error: Error, metad
         }
     }
     winston.log(level, message, { ...metadata, message: error.message, errorLine: firstLine });
+    // Journal des actions (signaler/suivi.ts) : erreurs et avertissements de l'extension.
+    note(`${level} ${message}${metadata?.notification ? ` — ${metadata.notification}` : ""}`, error);
 }
 
 export function traceError(message: string, error: Error, metadata?: any) {

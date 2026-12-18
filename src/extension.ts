@@ -40,7 +40,7 @@ import { listSerialPorts } from "./common/portList";
 import * as Logger from "./logger/logger";
 const usbDetectorModule = impor("./serialmonitor/usbDetector") as typeof import ("./serialmonitor/usbDetector");
 const signalerModule = impor("./signaler/signaler") as typeof import ("./signaler/signaler");
-// Suivi d'un jour après un rapport « Signaler un problème » : chaque commande passe par commande().
+// Journal des actions de la session (24 h max, joint au rapport sur demande) : chaque commande passe par commande().
 import { commande, initialiserSuivi } from "./signaler/suivi";
 
 type ArduinoContentProviderInstance = InstanceType<typeof arduinoContentProviderModule.ArduinoContentProvider>;

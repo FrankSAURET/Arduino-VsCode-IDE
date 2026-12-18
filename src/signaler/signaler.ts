@@ -6,7 +6,7 @@
 // Apps Script de Frank, qui le lui renvoie par mail, zip en pièce jointe. Aucun
 // secret dans le paquet : l'adresse de destination ne vit que dans le script.
 //
-// Après un envoi réussi, le suivi s'allume pour 24 h (suivi.ts).
+// Le journal des actions (suivi.ts) ne part que si sa case, décochée par défaut, est cochée.
 import { execFile } from "child_process";
 import { randomBytes } from "crypto";
 import * as fs from "fs";
@@ -19,7 +19,7 @@ import { DeviceContext } from "../deviceContext";
 import { getExtensionPackageJSON } from "../extensionInfo";
 import { ISecret, preparerSecrets, segmentsNominatifs } from "./anonymiser";
 import { construireRapport, IPiece, lireJournaux, sessionsAJoindre } from "./rapport";
-import { allumerSuivi, note } from "./suivi";
+import { fichierSession, journauxActions, note } from "./suivi";
 
 const l10n = vscode.l10n;
 
@@ -178,7 +178,7 @@ function versions(): { publique: string; build: string } {
 }
 
 /** Fiche lisible en tête du zip. */
-function fiche(description: string, joindre: boolean, pieces: IPiece[]): string {
+function fiche(description: string, joindre: boolean, pieces: IPiece[], actions: boolean): string {
     const v = versions();
     let carte = "";
     let port = "";
@@ -198,6 +198,7 @@ function fiche(description: string, joindre: boolean, pieces: IPiece[]): string 
         `Carte ${carte || "aucune"} — port ${port || "aucun"}`,
         `Date ${new Date().toISOString()}`,
         `Projet joint : ${joindre ? (pieces.length ? pieces.map((p) => p.relatif).join(", ") : "aucun projet ouvert") : "non"}`,
+        `Journal des actions joint : ${actions ? "oui" : "non"}`,
         "",
         "Description :",
         description,
@@ -246,33 +247,47 @@ export class SignalerPanel {
     }
 
     /** Fabrique le zip anonymisé. */
-    private async fabriquer(description: string, joindre: boolean): Promise<Buffer> {
+    private async fabriquer(description: string, joindre: boolean, actions: boolean): Promise<Buffer> {
         const secrets = await collecterSecrets();
         const pieces = joindre ? piecesDuProjet() : [];
+        const journaux = lireJournaux(sessionsAJoindre(this.context.logUri.fsPath));
+        if (actions) {
+            for (const j of journauxActions()) {
+                journaux.push({ relatif: `actions/${j.nom}`, contenu: j.contenu });
+            }
+        }
         return construireRapport({
-            fiche: fiche(description, joindre, pieces),
-            journaux: lireJournaux(sessionsAJoindre(this.context.logUri.fsPath)),
+            fiche: fiche(description, joindre, pieces, actions),
+            journaux,
             pieces,
             secrets,
         });
     }
 
-    private async recevoir(m: { type?: string; description?: unknown; joindre?: unknown }): Promise<void> {
+    private async recevoir(m: { type?: string; description?: unknown; joindre?: unknown; actions?: unknown }): Promise<void> {
         if (m.type === "enregistrer") {
             return this.enregistrer();
+        }
+        if (m.type === "voirActions") {
+            const f = fichierSession();
+            if (f) {
+                void vscode.window.showTextDocument(vscode.Uri.file(f), { preview: true, viewColumn: vscode.ViewColumn.Beside });
+            }
+            return;
         }
         if (m.type !== "envoyer" && m.type !== "apercu") {
             return;
         }
         const description = String(m.description || "").trim();
         const joindre = m.joindre === true;
+        const actions = m.actions === true;
         if (m.type === "envoyer" && !description) {
             this.etat(l10n.t("Describe the problem first."), "erreur");
             return;
         }
         this.etat(l10n.t("Anonymizing the logs…"), "info");
         try {
-            this.dernier = await this.fabriquer(description, joindre);
+            this.dernier = await this.fabriquer(description, joindre, actions);
         } catch (err) {
             note("Rapport : fabrication impossible", err);
             this.etat(l10n.t("Could not build the report: {0}", String(err)), "erreur");
@@ -299,8 +314,8 @@ export class SignalerPanel {
                 err instanceof Error ? err.message : String(err)), "erreur", true);
             return;
         }
-        await allumerSuivi();
-        this.etat(l10n.t("Report sent. Thank you! The extension will keep a detailed log for the next 24 hours."), "ok", false, true);
+        note(`Rapport envoyé (journal des actions ${actions ? "joint" : "non joint"})`);
+        this.etat(l10n.t("Report sent. Thank you!"), "ok", false, true);
     }
 
     /** Enregistre le dernier rapport sur le disque (aperçu, ou envoi manuel). */
@@ -334,7 +349,9 @@ export class SignalerPanel {
                 ? l10n.t("Attach the sketch and the project settings ({0})", path.basename(croquis))
                 : l10n.t("Attach the sketch and the project settings (none open)"),
             avert: l10n.t("What is sent: your description, the VS Code logs of this session and the previous one (including the Arduino output), and, if the box is ticked, the source files of the sketch folder and .vscode/arduino.yaml. Everything is anonymized before leaving: user and computer names, folder names in paths, port names you chose, mail, IP and MAC addresses are replaced. The text of your description and of your sketch is sent as is — do not write your name in it."),
-            suivi: l10n.t("After sending, the extension keeps a detailed log of its own actions for 24 hours, to help understand the problem. It stays on this computer and is only sent with another report."),
+            actions: l10n.t("Attach the action log (last 24 hours)"),
+            suivi: l10n.t("At each VS Code start, the extension records its own actions in a log: commands run (compile, upload, serial monitor, board and port choice…), their duration and any errors. Nothing typed in your files, nothing from the serial port. One log per session, never written beyond 24 hours; logs older than 24 hours are erased automatically at the next start. The log stays on this computer and is only sent if this box is ticked, anonymized like the rest."),
+            voir: l10n.t("View the log"),
             envoyer: l10n.t("Send"),
             apercu: l10n.t("Save a copy…"),
             enregistrer: l10n.t("Save the report…"),
@@ -359,6 +376,7 @@ export class SignalerPanel {
     button:hover { background: var(--vscode-button-hoverBackground); }
     button.second { color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); }
     button:disabled { opacity: .5; cursor: default; }
+    button.lien { padding: .1rem .6rem; font-size: .9em; }
     #etat { margin-top: 1rem; min-height: 1.4em; }
     #etat.erreur { color: var(--vscode-errorForeground); }
     #etat.ok { color: var(--vscode-testing-iconPassed, #3a3); }
@@ -369,6 +387,8 @@ export class SignalerPanel {
 <textarea id="description" placeholder="${esc(t.placeholder)}"></textarea>
 <label><input type="checkbox" id="joindre" checked> ${esc(t.joindre)}</label>
 <div class="avert">${esc(t.avert)}</div>
+<label><input type="checkbox" id="actions"> ${esc(t.actions)}
+    <button id="voirActions" class="second lien">${esc(t.voir)}</button></label>
 <p class="note">${esc(t.suivi)}</p>
 <div class="boutons">
     <button id="envoyer">${esc(t.envoyer)}</button>
@@ -383,8 +403,9 @@ export class SignalerPanel {
     const occupe = (oui) => boutons.forEach((b) => (b.disabled = oui));
     const demande = (type) => {
         occupe(true);
-        vscode.postMessage({ type, description: $('description').value, joindre: $('joindre').checked });
+        vscode.postMessage({ type, description: $('description').value, joindre: $('joindre').checked, actions: $('actions').checked });
     };
+    $('voirActions').addEventListener('click', (e) => { e.preventDefault(); vscode.postMessage({ type: 'voirActions' }); });
     $('envoyer').addEventListener('click', () => demande('envoyer'));
     $('apercu').addEventListener('click', () => demande('apercu'));
     $('enregistrer').addEventListener('click', () => { occupe(true); vscode.postMessage({ type: 'enregistrer' }); });

@@ -7,7 +7,7 @@ import * as path from "path";
 import { inflateRawSync } from "zlib";
 
 import { anonymiserTexte, ISecret, preparerSecrets, segmentsNominatifs } from "../src/signaler/anonymiser";
-import { construireRapport, lireJournaux, sessionsAJoindre } from "../src/signaler/rapport";
+import { construireRapport, DUREE_SUIVI_MS, horodatage, lireJournaux, purgerActions, sessionsAJoindre } from "../src/signaler/rapport";
 
 const COMPTE = "jdupont";
 const MACHINE = "PC-SALLE12-07";
@@ -140,6 +140,26 @@ suite("Arduino: Signaler un problème", () => {
             assert.ok(contenu.get("projet/.vscode/arduino.yaml")!.includes("arduino:avr:uno"));
         } finally {
             fs.rmSync(travail, { recursive: true, force: true });
+        }
+    });
+
+    test("journal des actions : purge des sessions de 24 h et plus", () => {
+        const dossier = fs.mkdtempSync(path.join(os.tmpdir(), "actions-"));
+        try {
+            const maintenant = new Date(2026, 11, 18, 13, 0, 0).getTime();
+            const ecrire = (nom: string) => fs.writeFileSync(path.join(dossier, nom), "x\n");
+            const nomA = (heuresAvant: number) => `actions-${horodatage(new Date(maintenant - heuresAvant * 3600000))}.log`;
+            ecrire(nomA(1));        // gardé
+            ecrire(nomA(23.9));     // gardé
+            ecrire(nomA(24));       // effacé
+            ecrire(nomA(72));       // effacé
+            ecrire("autre.log");    // pas un journal d'actions : intouché
+            purgerActions(dossier, maintenant);
+            const restants = fs.readdirSync(dossier).sort();
+            assert.deepStrictEqual(restants, [nomA(1), nomA(23.9), "autre.log"].sort());
+            assert.strictEqual(DUREE_SUIVI_MS, 24 * 3600000);
+        } finally {
+            fs.rmSync(dossier, { recursive: true, force: true });
         }
     });
 });

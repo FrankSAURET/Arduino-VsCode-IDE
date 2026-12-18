@@ -347,7 +347,9 @@
   "Attach the sketch and the project settings ({0})": "Joindre le croquis et les réglages du projet ({0})",
   "Attach the sketch and the project settings (none open)": "Joindre le croquis et les réglages du projet (aucun ouvert)",
   "What is sent: your description, the VS Code logs of this session and the previous one (including the Arduino output), and, if the box is ticked, the source files of the sketch folder and .vscode/arduino.yaml. Everything is anonymized before leaving: user and computer names, folder names in paths, port names you chose, mail, IP and MAC addresses are replaced. The text of your description and of your sketch is sent as is — do not write your name in it.": "Ce qui est envoyé : votre description, les journaux de VS Code de cette session et de la précédente (sortie Arduino comprise) et, si la case est cochée, les fichiers sources du dossier du croquis et .vscode/arduino.yaml. Tout est anonymisé avant de partir : noms d’utilisateur et d’ordinateur, noms de dossiers dans les chemins, noms que vous avez donnés aux ports, adresses mail, IP et MAC sont remplacés. Le texte de votre description et de votre croquis part tel quel : n’y écrivez pas votre nom.",
-  "After sending, the extension keeps a detailed log of its own actions for 24 hours, to help understand the problem. It stays on this computer and is only sent with another report.": "Après l’envoi, l’extension tient pendant 24 heures un journal détaillé de ses propres actions, pour aider à comprendre le problème. Il reste sur cet ordinateur et ne part qu’avec un autre rapport.",
+  "Attach the action log (last 24 hours)": "Joindre le journal des actions (24 dernières heures)",
+  "At each VS Code start, the extension records its own actions in a log: commands run (compile, upload, serial monitor, board and port choice…), their duration and any errors. Nothing typed in your files, nothing from the serial port. One log per session, never written beyond 24 hours; logs older than 24 hours are erased automatically at the next start. The log stays on this computer and is only sent if this box is ticked, anonymized like the rest.": "À chaque démarrage de VS Code, l’extension consigne ses propres actions dans un journal : commandes lancées (compilation, téléversement, moniteur série, choix de la carte et du port…), leur durée et les erreurs éventuelles. Rien de ce que vous tapez dans vos fichiers, rien du port série. Un journal par session, jamais écrit au-delà de 24 heures ; les journaux de plus de 24 heures sont effacés automatiquement au démarrage suivant. Le journal reste sur cet ordinateur et ne part que si cette case est cochée, anonymisé comme le reste.",
+  "View the log": "Voir le journal",
   "Send": "Envoyer",
   "Save a copy…": "Enregistrer une copie…",
   "Save the report…": "Enregistrer le rapport…",
@@ -358,6 +360,6 @@
   "Sending is not available yet in this version. Save the report and send it by mail.": "L’envoi n’est pas encore disponible dans cette version. Enregistrez le rapport et envoyez-le par mail.",
   "Sending…": "Envoi…",
   "Sending failed ({0}). Save the report and send it by mail.": "Échec de l’envoi ({0}). Enregistrez le rapport et envoyez-le par mail.",
-  "Report sent. Thank you! The extension will keep a detailed log for the next 24 hours.": "Rapport envoyé. Merci ! L’extension tiendra un journal détaillé pendant les 24 prochaines heures.",
+  "Report sent. Thank you!": "Rapport envoyé. Merci !",
   "Report saved.": "Rapport enregistré."
 }

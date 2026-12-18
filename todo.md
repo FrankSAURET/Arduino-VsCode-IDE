@@ -6,10 +6,20 @@
 4. ⬜ ESP32 3.x IntelliSense (v2026.11.1.48) : sur un poste avec le cœur esp32 3.x, régénérer IntelliSense (Ctrl+Alt+I) et vérifier `includePath` (en-têtes ESP-IDF), `forcedInclude` et `cppStandard` de `c_cpp_properties.json`. À faire avec l'item 1.
 5. ⏳ Avertissement DEP0190 : même correctif à reporter dans `scripts/publier.mjs` (et `package.mjs` s'il existe) des trois autres extensions de Frank (script commun), chacune dans sa propre session.
 6. ⬜ Croquis `.pde` (v2026.11.1.51) : ouvrir un dossier contenant seulement un `.pde`, vérifier coloration, boutons de la barre d'éditeur, vérification, téléversement et IntelliSense.
-7. ⬜ Signaler un problème (v2026.11.1.52) : Paramètres → bouton *Signaler un problème*, « Enregistrer une copie… » puis lire le zip ; envoi réel → mail reçu avec sujet `[Kablix 2026.11.1] [Arduino] …` ; canal « Arduino — suivi » présent dans la sortie après l'envoi.
+7. ✅ Signaler un problème (v2026.11.1.52) : envoi testé et fonctionnel par Frank (18/12/2026).
 8. ⬜ Script de réception partagé avec Kablix : `Code.gs` lit désormais `produit` (Kablix e5b246d, 18/12/2026). Reste à Frank : le redéployer (script.google.com → coller `Code.gs` → Déployer → Gérer les déploiements → crayon → Version « Nouvelle version » ; jamais « Nouveau déploiement »), puis envoi réel → sujet `[Arduino VsCode IDE 2026.11.1] …`. Ensuite, côté Claude : retirer le préfixe `[Arduino] ` de `resume` dans `src/signaler/signaler.ts` (doublon).
 9. ⏳ Veille du fork communautaire : #180 (13/12/2026, repli sur `compile_commands.json` quand arduino-cli réutilise le croquis en cache) à reprendre avec #99 (`readSketchCompileCommand`, que nous n'avons pas) ; en attente de l'accord de Frank.
 10. ⬜ Renommer en .ino (v2026.11.1.53) : clic droit sur un `.pde` (explorateur, onglet) → *Arduino : Renommer le croquis en .ino* ; onglet ouvert conservé, Ctrl+Z annule, `arduino.yaml` (`sketch`) mis à jour ; refus si le `.ino` existe déjà.
+11. ⬜ Journal des actions (v2026.11.1.54) : *Signaler un problème* → *Voir le journal* ouvre `actions-<date>.log` (ligne « Session ouverte », puis une ligne par commande lancée) ; « Enregistrer une copie… » case décochée → aucun `journaux/actions/` dans le zip, case cochée → présent. Effacement : renommer un fichier en `actions-20261201T000000.log` puis relancer VS Code → disparu.
+12. 🔧 Même journal dans Kablix : lancé le 18/12/2026 par un Claude dans le dossier de Kablix (consigne et résultat dans le scratchpad de la session). Vérifier son enregistrement git.
+
+
+# v2026.11.1.54 — Journal des actions tenu à chaque session, joint sur demande
+
+1. ✅ **[suivi.ts](src/signaler/suivi.ts) réécrit** : le journal ne s'allume plus après un envoi. Il est tenu à chaque session, un fichier `actions-AAAAMMJJTHHMMSS.log` dans `globalStorage/actions/`, hors des journaux VS Code (donc jamais joint d'office). Plus rien n'est écrit 24 h après l'ouverture de la session ; au lancement suivant, `purgerActions` ([rapport.ts](src/signaler/rapport.ts), module pur) efface tout fichier de session de 24 h ou plus. Contenu : ligne d'ouverture (versions), chaque commande enregistrée par `commande()` (▶ ✓ ✗, durée, pile d'appels), et chaque `traceError`/`traceWarning` du [logger.ts](src/logger/logger.ts).
+2. ✅ **Fenêtre de signalement** ([signaler.ts](src/signaler/signaler.ts)) : case *Joindre le journal des actions (24 dernières heures)*, décochée par défaut, bouton *Voir le journal*, texte qui dit ce qui est noté, ce qui ne l'est pas, la durée, l'effacement et l'envoi sur demande. Journaux joints sous `journaux/actions/`, anonymisés comme le reste ; la fiche `rapport.txt` dit s'ils sont joints. Message après envoi ramené à « Rapport envoyé. Merci ! ».
+3. ✅ Traductions FR ([bundle.l10n.fr.json](l10n/bundle.l10n.fr.json)) : 3 chaînes ajoutées, 2 retirées.
+4. ✅ Test de purge ajouté : 9/9 (`npx mocha --ui tdd out/test/signaler.test.js`). `npm run build:ext` et `npm run lint` passent.
 
 
 # v2026.11.1.53 — Renommage .pde → .ino à la demande, réglage mort retiré

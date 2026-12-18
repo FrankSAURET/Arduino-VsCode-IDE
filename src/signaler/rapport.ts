@@ -5,7 +5,7 @@
 // Module sans `vscode` : test/signaler.test.ts le fait tourner sous mocha sur un
 // faux dossier de journaux. Le zip est écrit ici même (zlib de Node) : pas de
 // dépendance de plus dans le paquet.
-import { readdirSync, readFileSync, statSync } from "fs";
+import { readdirSync, readFileSync, statSync, unlinkSync } from "fs";
 import { basename, dirname, join, relative } from "path";
 import { deflateRawSync } from "zlib";
 import { anonymiserTexte, ISecret } from "./anonymiser";
@@ -74,6 +74,54 @@ function contientUnJournal(d: string): boolean {
         }
     }
     return false;
+}
+
+// ───── Journal des actions (suivi.ts) : noms de fichiers et purge ─────
+
+/** Durée de vie d'un journal d'actions de session. */
+export const DUREE_SUIVI_MS = 24 * 60 * 60 * 1000;
+
+/** Tout journal d'actions ; nom normal : `actions-AAAAMMJJTHHMMSS.log`. */
+export const JOURNAL_ACTIONS = /^actions-.*\.log$/;
+const NOM_ACTIONS = /^actions-(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})\.log$/;
+
+/** Horodatage local compact `20261218T132430`. */
+export function horodatage(d: Date): string {
+    const p = (n: number): string => String(n).padStart(2, "0");
+    return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+/** Début de session d'un journal : lu dans son nom, à défaut sa date de modification. */
+function debutDe(chemin: string): number {
+    const m = NOM_ACTIONS.exec(basename(chemin));
+    if (m) {
+        return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime();
+    }
+    try {
+        return statSync(chemin).mtimeMs;
+    } catch {
+        return 0;
+    }
+}
+
+/** Efface les journaux d'actions de session ouverte depuis 24 h ou plus. */
+export function purgerActions(dossier: string, maintenant = Date.now()): void {
+    let noms: string[];
+    try {
+        noms = readdirSync(dossier);
+    } catch {
+        return;
+    }
+    for (const n of noms) {
+        const p = join(dossier, n);
+        if (JOURNAL_ACTIONS.test(n) && maintenant - debutDe(p) >= DUREE_SUIVI_MS) {
+            try {
+                unlinkSync(p);
+            } catch {
+                // fichier verrouillé : on réessaiera au prochain lancement
+            }
+        }
+    }
 }
 
 /** Journal lu, déjà tronqué. `relatif` : chemin dans le zip. */
