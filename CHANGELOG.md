@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## Version 2026.12.0
 
-- Date de publication : prochaine publication
+- Date de publication : 18 décembre 2026
 
 ### Nouveauté
 

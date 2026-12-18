@@ -17,6 +17,14 @@
 15. ✅ Même chose dans Kablix : fait par un Claude lancé dans son dossier (Kablix `693d836`, v2026.12.2.356, recette dans son todo).
 
 
+# v2026.12.0.57 — Publication 2026.12.0
+
+1. ✅ **Version publique passée à `2026.12.0`** (package.json et lock), `buildNumber` à `2026.12.0.57`. Mois changé depuis la 2026.11.1 (date du jour : 18 décembre 2026) : incrément remis à 0.
+2. ✅ **CHANGELOG daté** : `Date de publication : 18 décembre 2026`.
+3. ℹ️ **Traductions** : seul le français existe (`bundle.l10n.fr.json`), déjà à jour au fil des lots.
+4. ✅ `npm run build:ext` et `npm run lint` passent. Publication lancée par `npm run publier` (étiquette `v2026.12.0`).
+
+
 # v2026.11.1.56 — Journal des actions joint par défaut
 
 1. ✅ [signaler.ts](src/signaler/signaler.ts) : case *Joindre le journal des actions (24 dernières heures)* cochée par défaut (demande de Frank, 18/12/2026). CHANGELOG ajusté.
