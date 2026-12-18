@@ -1,4 +1,4 @@
-port: COM3
+port: ''
 output: build
 board: arduino:avr:uno
 programmer: ''
