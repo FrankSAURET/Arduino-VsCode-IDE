@@ -1,11 +1,14 @@
 import * as assert from "assert";
 import * as ccp from "cocopa";
+import * as fs from "fs";
+import * as os from "os";
 import * as path from "path";
 
 import {
     ArduinoGccParser,
     IArduinoGccResult,
     preprocessGccCompilerCommand,
+    readSketchCompileCommand,
     resolveCppStandard,
     ResponseFileReader,
 } from "../src/arduino/compilerCommandParser";
@@ -181,5 +184,109 @@ suite("Arduino: GCC compiler command parser", () => {
         assert.deepEqual(result.forcedIncludes, [forcedHeader]);
         assert.equal(result.command.includes(`--sysroot=${cwd}`), true);
         assert.equal(result.command.includes("-Wall"), true);
+    });
+
+    // Fork communautaire, PR #99 : analyse en base seule.
+    test("reads the sketch's compile command from compile_commands.json for the CoCoPa runner", () => {
+        const buildDir = fs.mkdtempSync(path.join(os.tmpdir(), "vscode-arduino-build "));
+        try {
+            const sdkInclude = path.join(buildDir, "sdk", "include") + "/";
+            const compiler = path.join(buildDir, "Tool Chain", "xtensa-esp32s3-elf-g++");
+            const entry = (file: string) => ({
+                arguments: [
+                    compiler,
+                    "-DMBEDTLS_CONFIG_FILE=\"mbedtls/esp_config.h\"",
+                    "-iprefix", sdkInclude,
+                    "-iwithprefixbefore", "freertos/include",
+                    "-std=gnu++11",
+                    "-c", file,
+                    "-o", `${file}.o`,
+                ],
+                directory: buildDir,
+                file,
+            });
+            fs.writeFileSync(path.join(buildDir, "compile_commands.json"), JSON.stringify([
+                entry(path.join(buildDir, "core", "main.cpp")),
+                entry(path.join(buildDir, "sketch", "MySketch.ino.cpp")),
+            ]));
+
+            const command = readSketchCompileCommand(buildDir, path.join("MySketch", "MySketch.ino"));
+            assert.ok(command);
+            const parser = new ArduinoGccParser(ccp.getTriggerForArduinoGcc("MySketch.ino"), buildDir);
+            parser.infoParser.enabled = false;
+            const runner = new ccp.Runner([parser]);
+            runner.parse(command);
+
+            const result = runner.result as IArduinoGccResult;
+            assert.ok(result);
+            assert.deepEqual(result.includes, [path.join(sdkInclude, "freertos/include")]);
+            assert.equal(result.defines.includes("MBEDTLS_CONFIG_FILE=\"mbedtls/esp_config.h\""), true);
+            assert.equal(result.effectiveCppStandard, "gnu++11");
+
+            assert.equal(readSketchCompileCommand(buildDir, path.join("Other", "Other.ino")), undefined);
+            assert.equal(readSketchCompileCommand(path.join(buildDir, "missing"), "MySketch.ino"), undefined);
+        } finally {
+            fs.rmSync(buildDir, { recursive: true, force: true });
+        }
+    });
+
+    // Fork communautaire, PR #180 : objet du croquis repris du cache, aucune ligne de
+    // compilateur dans la sortie ; la commande se relit dans la base.
+    test("falls back to compile_commands.json for UNO R4 WiFi cached sketch builds", () => {
+        const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "vscode-arduino-cached-"));
+        try {
+            const buildDir = path.join(tempDir, "cache", "4B829146");
+            const platformDir = path.join(tempDir, "hardware", "renesas_uno", "1.6.0");
+            const variantDir = path.join(platformDir, "variants", "UNOWIFIR4");
+            const fspIncDir = path.join(variantDir, "includes", "ra", "fsp", "inc");
+            fs.mkdirSync(path.join(buildDir, "sketch"), { recursive: true });
+            fs.mkdirSync(fspIncDir, { recursive: true });
+
+            const includesFile = path.join(variantDir, "includes.txt");
+            const definesFile = path.join(variantDir, "defines.txt");
+            fs.writeFileSync(includesFile, "-iwithprefixbefore/variants/UNOWIFIR4/includes/ra/fsp/inc\n");
+            fs.writeFileSync(definesFile, "-D_RA_CORE=CM4\n-D_RENESAS_RA_\n");
+
+            const sketchCpp = path.join(buildDir, "sketch", "report.ino.cpp");
+            fs.writeFileSync(path.join(buildDir, "compile_commands.json"), JSON.stringify([
+                {
+                    arguments: [
+                        path.join(tempDir, "tools", "arm-none-eabi-g++"),
+                        "-c",
+                        "-std=gnu++17",
+                        "-DARDUINO_UNOR4_WIFI",
+                        `@${definesFile}`,
+                        `-iprefix${platformDir}`,
+                        `@${includesFile}`,
+                        sketchCpp,
+                        "-o",
+                        `${sketchCpp}.o`,
+                    ],
+                    directory: tempDir,
+                    file: sketchCpp,
+                },
+            ]));
+
+            const parser = new ArduinoGccParser(ccp.getTriggerForArduinoGcc("report.ino"), tempDir);
+            parser.infoParser.enabled = false;
+            const runner = new ccp.Runner([parser]);
+            const callback = runner.callback();
+
+            callback(`Using previously compiled file: ${sketchCpp}.o\n`);
+            assert.equal(runner.result, undefined);
+
+            const command = readSketchCompileCommand(buildDir, "report.ino");
+            assert.ok(command);
+            callback(command);
+
+            const result = runner.result as IArduinoGccResult;
+            assert.ok(result);
+            assert.deepEqual(result.includes, [fspIncDir]);
+            assert.equal(result.defines.includes("_RA_CORE=CM4"), true);
+            assert.equal(result.defines.includes("_RENESAS_RA_"), true);
+            assert.equal(result.effectiveCppStandard, "gnu++17");
+        } finally {
+            fs.rmSync(tempDir, { recursive: true, force: true });
+        }
     });
 });

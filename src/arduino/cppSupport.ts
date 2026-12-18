@@ -124,9 +124,18 @@ const CLANGD_REMOVED_FLAGS = [
  *  - `-Wno-#warnings` : avr-libc émet un #warning quand les optimisations sont
  *    coupées, ce qui arrive selon la façon dont clangd rejoue la ligne de commande.
  */
+/**
+ * Macro que les cœurs ESP32 n'écrivent dans `file_opts` que le temps de compiler le
+ * cœur (crochets prebuild/postbuild). Une analyse `--only-compilation-database` saute
+ * le postbuild : la macro reste dans le fichier et toucherait le croquis.
+ */
+export const ESP32_CORE_BUILD_DEFINE = "ARDUINO_CORE_BUILD";
+
 const CLANGD_ADDED_FLAGS = [
     "-Wno-unknown-attributes",
     "-Wno-#warnings",
+    // Ajouté après les `@file_opts` de la base : annule la macro restée du prebuild.
+    `-U${ESP32_CORE_BUILD_DEFINE}`,
 ];
 
 /**

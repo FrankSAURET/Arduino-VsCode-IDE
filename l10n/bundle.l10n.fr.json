@@ -253,6 +253,7 @@
   "IntelliSense auto-configuration disabled.": "Auto-configuration IntelliSense désactivée.",
   "IntelliSense configuration skipped (upload-only, no compilation).": "Configuration IntelliSense ignorée (téléversement seul, pas de compilation).",
   "No new IntelliSense data captured (build cache reused). Existing configuration kept.": "Aucune nouvelle donnée IntelliSense capturée (cache de build réutilisé). Configuration existante conservée.",
+  "No compile command for the sketch in {0}.": "Aucune commande de compilation pour le croquis dans {0}.",
   "Failed to generate IntelliSense configuration.": "Échec de la génération de la configuration IntelliSense.",
   "Unable to locate \"Arduino.h\" within IntelliSense include paths.": "Impossible de localiser « Arduino.h » dans les chemins d'inclusion IntelliSense.",
   "To manually rebuild your IntelliSense configuration run \"{0}+Alt+I\"": "Pour reconstruire manuellement votre configuration IntelliSense, exécutez « {0}+Alt+I »",

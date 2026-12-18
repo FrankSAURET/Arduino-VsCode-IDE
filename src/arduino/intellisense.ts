@@ -19,6 +19,8 @@ import { VscodeSettings } from "./vscodeSettings";
 export interface ICoCoPaContext {
     callback: (s: string) => void;
     conclude: () => Promise<void>;
+    /** Vrai dès que le parseur a capturé la commande de compilation du croquis. */
+    hasResult: () => boolean;
 }
 
 /** Extensions des fichiers d'un croquis susceptibles de porter des `#include`. */
@@ -213,6 +215,8 @@ function concludeClangd(dc: DeviceContext, buildDir: string | undefined, arduino
  * and keeps the calling context more readable.
  *
  * @param dc The device context of the caller.
+ * @param removeDefines macros à écarter des defines de la configuration
+ * (ex. ARDUINO_CORE_BUILD resté dans `file_opts` après une analyse en base seule).
  *
  * Possible enhancements:
  *
@@ -220,7 +224,8 @@ function concludeClangd(dc: DeviceContext, buildDir: string | undefined, arduino
  *     as at least for the forcedIncludes IntelliSense seems to take the
  *     order into account.
  */
-export function makeCompilerParserContext(dc: DeviceContext, buildMode?: string, buildDir?: string): ICoCoPaContext {
+export function makeCompilerParserContext(dc: DeviceContext, buildMode?: string, buildDir?: string,
+                                          removeDefines: string[] = []): ICoCoPaContext {
 
     if (!isCompilerParserEnabled(dc)) {
         return {
@@ -228,6 +233,7 @@ export function makeCompilerParserContext(dc: DeviceContext, buildMode?: string,
             conclude: async () => {
                 arduinoChannel.info(vscode.l10n.t("IntelliSense auto-configuration disabled."));
             },
+            hasResult: () => false,
         };
     }
 
@@ -272,6 +278,11 @@ export function makeCompilerParserContext(dc: DeviceContext, buildMode?: string,
         runner.result.normalize();
         // Remove invalid paths
         await runner.result.cleanup();
+
+        if (removeDefines.length) {
+            runner.result.defines = runner.result.defines.filter((define) =>
+                removeDefines.indexOf(define.split("=")[0]) === -1);
+        }
 
         // PR #84: Normalize "--param name value" into "--param=name=value" for IntelliSense/clang compatibility
         // GCC accepts both forms but clang (used by IntelliSense) only accepts --param=name=value
@@ -378,7 +389,8 @@ export function makeCompilerParserContext(dc: DeviceContext, buildMode?: string,
     return {
         callback: runner.callback(),
         conclude: _conclude,
-    }
+        hasResult: () => Boolean(runner.result),
+    };
 }
 
 /**

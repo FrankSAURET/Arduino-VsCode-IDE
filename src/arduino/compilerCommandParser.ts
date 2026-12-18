@@ -100,6 +100,59 @@ export function resolveCppStandard(options: string[]): string | undefined {
     return standard;
 }
 
+interface ICompilationDatabaseEntry {
+    arguments?: string[];
+    command?: string;
+    directory?: string;
+    file: string;
+}
+
+/**
+ * Lit la commande de compilation du croquis principal dans la base
+ * `compile_commands.json` qu'arduino-cli dépose dans le dossier de construction,
+ * sous la forme d'une ligne telle qu'arduino-cli l'affiche, pour le parseur.
+ * Porté du fork communautaire (PR #99).
+ *
+ * Sert quand la sortie ne contient aucune commande : analyse en base seule
+ * (`--only-compilation-database`) ou objet du croquis repris du cache (PR #180).
+ *
+ * @param buildDir dossier de construction (`--build-path`)
+ * @param sketch croquis, ex. « MonCroquis/MonCroquis.ino »
+ * @returns la ligne, ou undefined sans base ou sans entrée pour le croquis
+ */
+export function readSketchCompileCommand(buildDir: string, sketch: string): string | undefined {
+    let database: ICompilationDatabaseEntry[];
+    try {
+        database = JSON.parse(fs.readFileSync(path.join(buildDir, "compile_commands.json"), "utf8"));
+    } catch (error) {
+        return undefined;
+    }
+    // arduino-cli compile le croquis principal sous sketch/<nom>.ino.cpp
+    const sketchSource = `${path.basename(sketch)}.cpp`;
+    const entry = (Array.isArray(database) ? database : []).find((e) =>
+        e && typeof e.file === "string" &&
+        path.basename(e.file) === sketchSource &&
+        path.basename(path.dirname(e.file)) === "sketch");
+    if (!entry) {
+        return undefined;
+    }
+    if (Array.isArray(entry.arguments) && entry.arguments.length) {
+        return entry.arguments.map(quoteCommandLineArgument).join(" ");
+    }
+    return typeof entry.command === "string" ? entry.command : undefined;
+}
+
+/**
+ * Guillemets à la manière d'arduino-cli, tels que splitGccArguments() les relit :
+ * seulement en présence d'espace ou de guillemet, guillemets internes échappés.
+ */
+function quoteCommandLineArgument(argument: string): string {
+    if (!/[\s"']/.test(argument)) {
+        return argument;
+    }
+    return `"${argument.replace(/"/g, "\\\"")}"`;
+}
+
 export function splitGccArguments(input: string): string[] {
     const result: string[] = [];
     let current = "";

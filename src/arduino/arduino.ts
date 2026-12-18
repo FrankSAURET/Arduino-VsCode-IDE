@@ -23,7 +23,8 @@ import {
 } from "./arduinoLibs";
 import { IArduinoSettings } from "./arduinoSettings";
 import { BoardManager } from "./boardManager";
-import { CppEngine, getCppEngine } from "./cppSupport";
+import { readSketchCompileCommand } from "./compilerCommandParser";
+import { CppEngine, ESP32_CORE_BUILD_DEFINE, getCppEngine } from "./cppSupport";
 import { ExampleManager } from "./exampleManager";
 import { AnalysisManager,
          isCompilerParserEnabled,
@@ -795,36 +796,24 @@ export class ArduinoApp {
             args.push("--verbose");
         }
 
-        // `--verbose` ne suffit pas : quand le dossier de construction est deja chaud,
-        // arduino-cli reutilise le cache et n'emet AUCUNE ligne de compilateur, donc
-        // cocopa n'a rien a analyser et l'utilisateur voit « Failed to generate
-        // IntelliSense configuration » a chaque compilation. Mesure du 11/09/2026 sur
-        // arduino-cli 1.5.1 : cache froid 20 lignes avr-g++, cache chaud 0.
-        // En analyse automatique on ne force une compilation propre que lorsqu'aucune
-        // configuration n'existe encore — le surcout (~2 s) ne se paie donc qu'une fois.
-        // Le fichier temoin depend du moteur IntelliSense : c_cpp_properties.json pour
-        // l'extension C/C++, compile_commands.json pour clangd (VSCodium et derives).
-        // En revanche une reconstruction demandee explicitement (`forceClean`) nettoie
-        // toujours : sans cela la commande ne pourrait plus rien mettre a jour des lors
-        // qu'une configuration existe, par exemple apres l'ajout d'une bibliotheque.
-        const intelliSenseConfigFile = getCppEngine() === CppEngine.Clangd
-            ? constants.COMPILE_COMMANDS_FILE
-            : constants.CPP_CONFIG_FILE;
-        const needsCleanForIntelliSense = buildMode === BuildMode.Analyze
-            && isCompilerParserEnabled(dc)
-            && (forceClean
-                || !fs.existsSync(path.join(ArduinoWorkspace.rootPath ?? "", intelliSenseConfigFile)));
-        if (needsCleanForIntelliSense) {
-            args.push("--clean");
+        // L'analyse ne demande que la base de compilation (fork communautaire, PR #99) :
+        // arduino-cli detecte les bibliotheques et ecrit compile_commands.json sans rien
+        // compiler. clangd la consomme telle quelle ; pour l'extension C/C++, la ligne du
+        // croquis y est relue puis passee a cocopa. Reserve au mode Analyze : le drapeau
+        // arrete la construction avant l'edition de liens, un Verify ou un Upload ne
+        // produirait plus de binaire. Mesure du fork sur ESP32-S3 : 2-3 s au lieu de
+        // 3,5 s (11 s cache vide), sans compilation.
+        const compilationDatabaseOnly = buildMode === BuildMode.Analyze && isCompilerParserEnabled(dc);
+        if (compilationDatabaseOnly) {
+            args.push("--only-compilation-database");
         }
 
-        // clangd ne se nourrit que de la base de compilation : il faut la demander
-        // explicitement au CLI, qui la depose dans le dossier de construction.
-        // Reserve au mode Analyze : le drapeau arrete la construction avant l'edition
-        // de liens, donc un Verify ou un Upload ne produirait plus de binaire.
-        if (buildMode === BuildMode.Analyze && getCppEngine() === CppEngine.Clangd
-            && isCompilerParserEnabled(dc)) {
-            args.push("--only-compilation-database");
+        // Plus de `--clean` automatique : il servait a forcer l'affichage des lignes de
+        // compilateur, que le cache taisait. La base les donne toujours, et nettoyer
+        // viderait le cache de la compilation suivante. Seule une reconstruction
+        // demandee explicitement (`forceClean`) nettoie encore.
+        if (compilationDatabaseOnly && forceClean) {
+            args.push("--clean");
         }
 
         await vscode.workspace.saveAll(false);
@@ -901,12 +890,30 @@ export class ArduinoApp {
         // Push sketch as last argument
         args.push(path.join(ArduinoWorkspace.rootPath, dc.sketch));
 
-        const cocopa = makeCompilerParserContext(dc, buildMode, buildDir);
+        // Avec --only-compilation-database, arduino-cli lance les crochets prebuild du
+        // coeur mais pas les postbuild. Les coeurs ESP32 s'en servent pour n'ecrire
+        // -DARDUINO_CORE_BUILD dans `file_opts` que le temps de compiler le coeur : apres
+        // une analyse en base seule, la macro y reste et fuirait dans le croquis (sur la
+        // Nano ESP32 elle coupe le remappage des broches d'io_pin_remap.h).
+        const cocopa = makeCompilerParserContext(dc, buildMode, buildDir,
+            compilationDatabaseOnly ? [ESP32_CORE_BUILD_DEFINE] : []);
 
         const cleanup = async (result: "ok" | "error") => {
             let ret = true;
             if (result === "ok" && buildMode !== BuildMode.Analyze) {
                 ret = await this.runPrePostBuildCommand(dc, env, "post");
+            }
+            // Aucune ligne de compilateur captee : analyse en base seule (rien n'a ete
+            // compile) ou objet du croquis repris du cache (« Using previously compiled
+            // file »). La commande se relit dans la base (fork communautaire, PR #180).
+            if (result === "ok" && isCompileMode && cocopa.callback && !cocopa.hasResult()) {
+                const command = readSketchCompileCommand(buildDir, dc.sketch);
+                if (command) {
+                    cocopa.callback(command);
+                } else if (compilationDatabaseOnly && getCppEngine() !== CppEngine.Clangd) {
+                    arduinoChannel.warning(vscode.l10n.t("No compile command for the sketch in {0}.",
+                        path.join(buildDir, constants.COMPILE_COMMANDS_FILE)));
+                }
             }
             await cocopa.conclude();
             if (isUploadMode) {

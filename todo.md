@@ -5,17 +5,27 @@
 3. ⬜ Téléversement ignoré pendant une analyse (v2026.11.0.46) : confirmer sur un poste avec Kablix, lire les lignes « Analyse IntelliSense automatique (cause : …) » de la sortie Arduino.
 4. ⬜ ESP32 3.x IntelliSense (v2026.11.1.48) : sur un poste avec le cœur esp32 3.x, régénérer IntelliSense (Ctrl+Alt+I) et vérifier `includePath` (en-têtes ESP-IDF), `forcedInclude` et `cppStandard` de `c_cpp_properties.json`. À faire avec l'item 1.
 5. ⏳ Avertissement DEP0190 : même correctif à reporter dans `scripts/publier.mjs` (et `package.mjs` s'il existe) des trois autres extensions de Frank (script commun), chacune dans sa propre session.
-6. ⬜ Croquis `.pde` (v2026.11.1.51) : ouvrir un dossier contenant seulement un `.pde`, vérifier coloration, boutons de la barre d'éditeur, vérification, téléversement et IntelliSense.
-7. ✅ Signaler un problème (v2026.11.1.52) : envoi testé et fonctionnel par Frank (18/12/2026).
-8. ⬜ Script de réception partagé avec Kablix : `Code.gs` lit désormais `produit` (Kablix e5b246d, 18/12/2026). Reste à Frank : le redéployer (script.google.com → coller `Code.gs` → Déployer → Gérer les déploiements → crayon → Version « Nouvelle version » ; jamais « Nouveau déploiement »), puis envoi réel → sujet `[Arduino VsCode IDE 2026.11.1] …`. Ensuite, côté Claude : retirer le préfixe `[Arduino] ` de `resume` dans `src/signaler/signaler.ts` (doublon).
-9. ⏳ Veille du fork communautaire : #180 (13/12/2026, repli sur `compile_commands.json` quand arduino-cli réutilise le croquis en cache) à reprendre avec #99 (`readSketchCompileCommand`, que nous n'avons pas) ; en attente de l'accord de Frank.
-10. ⬜ Renommer en .ino (v2026.11.1.53) : clic droit sur un `.pde` (explorateur, onglet) → *Arduino : Renommer le croquis en .ino* ; onglet ouvert conservé, Ctrl+Z annule, `arduino.yaml` (`sketch`) mis à jour ; refus si le `.ino` existe déjà.
-11. ⬜ Journal des actions (v2026.11.1.54) : *Signaler un problème* → *Voir le journal* ouvre `actions-<date>.log` (ligne « Session ouverte », puis une ligne par commande lancée) ; « Enregistrer une copie… » case décochée → aucun `journaux/actions/` dans le zip, case cochée → présent. Effacement : renommer un fichier en `actions-20261201T000000.log` puis relancer VS Code → disparu.
-12. ✅ Même journal dans Kablix : fait par un Claude lancé dans son dossier (Kablix `abe187b`, v2026.12.2.353, recette ⬜ dans son todo).
-13. ⬜ Bibliothèques du dossier supplémentaire (v2026.11.1.55) : sur le poste élève, *Gestionnaire de bibliothèques* → filtre *Installées* → les bibliothèques du `arduino.customLibraryPath` apparaissent ; compiler un croquis qui en utilise une (sortie verbeuse : `--libraries <dossier>`).
-14. ⬜ Case journal cochée par défaut (v2026.11.1.56) : *Signaler un problème* → *Joindre le journal des actions* déjà cochée.
-15. ✅ Même chose dans Kablix : fait par un Claude lancé dans son dossier (Kablix `693d836`, v2026.12.2.356, recette dans son todo).
+6. ✅ Signaler un problème (v2026.11.1.52) : envoi testé et fonctionnel par Frank (18/12/2026).
+7. ✅ Script de réception partagé avec Kablix : `Code.gs` lit désormais `produit` (Kablix e5b246d, 18/12/2026). Reste à Frank : le redéployer (script.google.com → coller `Code.gs` → Déployer → Gérer les déploiements → crayon → Version « Nouvelle version » ; jamais « Nouveau déploiement »), puis envoi réel → sujet `[Arduino VsCode IDE 2026.11.1] …`. Ensuite, côté Claude : retirer le préfixe `[Arduino]`  de `resume` dans `src/signaler/signaler.ts` (doublon).
+8. ✅ Veille du fork communautaire : #99 et #180 repris (v2026.12.0.58).
+9. ⬜ Renommer en .ino (v2026.11.1.53) : clic droit sur un `.pde` (explorateur, onglet) → *Arduino : Renommer le croquis en .ino* ; onglet ouvert conservé, Ctrl+Z annule, `arduino.yaml` (`sketch`) mis à jour ; refus si le `.ino` existe déjà.
+10. ⬜ Journal des actions (v2026.11.1.54) : *Signaler un problème* → *Voir le journal* ouvre `actions-<date>.log` (ligne « Session ouverte », puis une ligne par commande lancée) ; « Enregistrer une copie… » case décochée → aucun `journaux/actions/` dans le zip, case cochée → présent. Effacement : renommer un fichier en `actions-20261201T000000.log` puis relancer VS Code → disparu.
+11. ✅ Même journal dans Kablix : fait par un Claude lancé dans son dossier (Kablix `abe187b`, v2026.12.2.353, recette ⬜ dans son todo).
+12. ⬜ Bibliothèques du dossier supplémentaire (v2026.11.1.55) : sur le poste élève, *Gestionnaire de bibliothèques* → filtre *Installées* → les bibliothèques du `arduino.customLibraryPath` apparaissent ; compiler un croquis qui en utilise une (sortie verbeuse : `--libraries <dossier>`).
+13. ✅ Case journal cochée par défaut (v2026.11.1.56) : *Signaler un problème* → *Joindre le journal des actions* déjà cochée.
+14. ✅ Même chose dans Kablix : fait par un Claude lancé dans son dossier (Kablix `693d836`, v2026.12.2.356, recette dans son todo).
+15. ⬜ Analyse en base seule (v2026.12.0.58) : supprimer `.vscode/c_cpp_properties.json`, Ctrl+Alt+I → la sortie Arduino montre `--only-compilation-database`, pas de `--clean`, aucune ligne `avr-g++ … .o`, puis « IntelliSense configuration updated » ; le fichier est recréé (includes des bibliothèques, `cppStandard`). Puis *Vérifier* : la compilation reprend le cache. Sur ESP32 (avec l'item 4) : `ARDUINO_CORE_BUILD` absent des `defines` ; en clangd, `-UARDUINO_CORE_BUILD` dans `.clangd`.
 
+# v2026.12.0.58 — Analyse IntelliSense sans compiler (fork communautaire #99 et #180)
+
+1. ✅ **Base seule pour les deux moteurs** ([arduino.ts](src/arduino/arduino.ts)) : l'analyse passe `--only-compilation-database` aussi pour l'extension C/C++ (avant : clangd seul). arduino-cli détecte les bibliothèques et écrit `compile_commands.json` sans compiler ni lier.
+2. ✅ **Plus de `--clean` automatique** à la première analyse : il ne servait qu'à forcer l'affichage des lignes de compilateur et vidait le cache du Verify suivant. Reste sur reconstruction explicite (`forceClean`).
+3. ✅ **`readSketchCompileCommand`** ([compilerCommandParser.ts](src/arduino/compilerCommandParser.ts), PR #99) : relit l'entrée `sketch/<croquis>.ino.cpp` de la base et la rend sous forme de ligne pour `ArduinoGccParser` (fichiers de réponse et `-iprefix` compris).
+4. ✅ **Repli quand la sortie ne contient aucune commande** (PR #180) : dans `cleanup`, si cocopa n'a rien capté (`hasResult()` ajouté à `ICoCoPaContext`, [intellisense.ts](src/arduino/intellisense.ts)), la ligne est relue dans la base du dossier de construction. Vaut aussi pour Verify/Upload quand l'objet du croquis vient du cache. Le relevé du dossier depuis « Using previously compiled file » du fork est inutile ici : `--build-path` est toujours fourni.
+5. ✅ **`ARDUINO_CORE_BUILD` écarté** : les cœurs ESP32 l'écrivent dans `file_opts` au prebuild et l'effacent au postbuild, que la base seule saute. Filtré des defines cpptools (`removeDefines` de `makeCompilerParserContext`) ; pour clangd, `-UARDUINO_CORE_BUILD` ajouté au `.clangd` ([cppSupport.ts](src/arduino/cppSupport.ts)).
+6. ✅ **Effet de bord favorable en clangd** : la ligne relue nourrit cocopa, qui trouve `Arduino.h` ; le `-include Arduino.h` du `.clangd` est désormais posé aussi en base seule.
+7. ✅ Traduction FR : « No compile command for the sketch in {0}. ».
+8. ✅ Tests : 2 ajoutés (repris du fork), parseur 8/8, suite complète 89 réussis. `tsc` et `npm run lint` passent. Essai réel arduino-cli (Uno + Wire) : base seule en 2,4 s, aucun `.hex`, includes cœur + Wire, `F_CPU`, `ARDUINO_AVR_UNO`, `gnu++11`.
 
 # v2026.12.0.57 — Publication 2026.12.0
 
@@ -25,11 +35,9 @@
 4. ✅ `npm run build:ext` et `npm run lint` passent. Publication lancée par `npm run publier` (étiquette `v2026.12.0`).
 5. ✅ **Premier essai refusé par `npm ci`** (Node 22 / npm 10 du flux `publier.yml`) : lock écrit par npm 11, sans les `@types/node` facultatifs imbriqués sous `ovsx` et `cross-keychain`. Lock régénéré par `npx npm@10 install --package-lock-only` ; `ci --dry-run` passe sous npm 10 et npm 11. Étiquette retirée puis reposée.
 
-
 # v2026.11.1.56 — Journal des actions joint par défaut
 
 1. ✅ [signaler.ts](src/signaler/signaler.ts) : case *Joindre le journal des actions (24 dernières heures)* cochée par défaut (demande de Frank, 18/12/2026). CHANGELOG ajusté.
-
 
 # v2026.11.1.55 — Filtre « Installées » vide avec un dossier de bibliothèques personnalisé
 
@@ -39,7 +47,6 @@
 4. ✅ **Compilation** ([arduino.ts](src/arduino/arduino.ts)) : `--libraries` pour un dossier, `--library` pour une bibliothèque seule (l'ancien `--library` systématique ignorait un dossier de bibliothèques).
 5. ✅ `tsc --noEmit` et `npm run lint` passent.
 
-
 # v2026.11.1.54 — Journal des actions tenu à chaque session, joint sur demande
 
 1. ✅ **[suivi.ts](src/signaler/suivi.ts) réécrit** : le journal ne s'allume plus après un envoi. Il est tenu à chaque session, un fichier `actions-AAAAMMJJTHHMMSS.log` dans `globalStorage/actions/`, hors des journaux VS Code (donc jamais joint d'office). Plus rien n'est écrit 24 h après l'ouverture de la session ; au lancement suivant, `purgerActions` ([rapport.ts](src/signaler/rapport.ts), module pur) efface tout fichier de session de 24 h ou plus. Contenu : ligne d'ouverture (versions), chaque commande enregistrée par `commande()` (▶ ✓ ✗, durée, pile d'appels), et chaque `traceError`/`traceWarning` du [logger.ts](src/logger/logger.ts).
@@ -47,14 +54,12 @@
 3. ✅ Traductions FR ([bundle.l10n.fr.json](l10n/bundle.l10n.fr.json)) : 3 chaînes ajoutées, 2 retirées.
 4. ✅ Test de purge ajouté : 9/9 (`npx mocha --ui tdd out/test/signaler.test.js`). `npm run build:ext` et `npm run lint` passent.
 
-
 # v2026.11.1.53 — Renommage .pde → .ino à la demande, réglage mort retiré
 
 1. ✅ **Retiré** le réglage `arduino.openPDEFiletype` ([package.json](package.json), deux `package.nls`), sa case dans le panneau d'accueil ([arduinoHomePanel.ts](src/arduino/arduinoHomePanel.ts), libellés et clé de la liste) et la clé lue à tort `allowPDEFiletype` ([vscodeSettings.ts](src/arduino/vscodeSettings.ts)). Le renommage automatique d'[extension.ts](src/extension.ts) ne se déclenchait jamais (nom de clé différent) et aurait aussi renommé les `.pde` Processing.
 2. ✅ **Nouvelle commande `arduino.renameSketchToIno`** : `WorkspaceEdit.renameFile` (onglets gardés, annulable), refus si la cible existe, `deviceContext.sketch` suivi si `arduino.yaml` désignait ce fichier. Menus : `explorer/context`, `editor/title/context`, palette, tous limités à `resourceExtname == .pde`.
 3. ✅ Traductions FR : titre dans [package.nls.fr.json](package.nls.fr.json), 3 messages dans [bundle.l10n.fr.json](l10n/bundle.l10n.fr.json) (2 anciennes chaînes retirées).
 4. ✅ `npm run build:ext` et `npm run lint` passent.
-
 
 # v2026.11.1.52 — Bouton « Signaler un problème » repris de Kablix
 
@@ -67,7 +72,6 @@
 7. ✅ **Tests [signaler.test.ts](test/signaler.test.ts)** : 8/8 (`npx mocha --ui tdd out/test/signaler.test.js`), zip relu octet par octet. Essai réel sur les journaux VS Code du poste : 171 journaux, 506 Ko, 0 identifiant en clair, zip validé par `zipfile` de Python.
 8. ✅ `npm run build:ext` et `npm run lint` passent.
 
-
 # v2026.11.1.51 — Fichiers .pde traités comme les .ino
 
 1. ✅ **[package.json](package.json)** : `.pde` ajouté au langage `cpp` (grammaire Arduino), aux conditions des boutons `editor/title` et aux `activationEvents` (`workspaceContains:**/*.pde`).
@@ -76,7 +80,6 @@
 4. ✅ **clangd** ([cppSupport.ts](src/arduino/cppSupport.ts)) : entrée générée `.ino.cpp` ou `.pde.cpp`, sources `.ino` et `.pde` du croquis reprises.
 5. ℹ️ Le renommage automatique `.pde` → `.ino` (réglage `arduino.allowPDEFiletype`) reste inerte : package.json déclare `arduino.openPDEFiletype`, le code lit `allowPDEFiletype`, la clé n'existe donc jamais. Non touché.
 6. ✅ `npm run build:ext` et `npm run lint` passent.
-
 
 # v2026.11.1.50 — Publication par Trusted Publishing, plus aucun PAT
 

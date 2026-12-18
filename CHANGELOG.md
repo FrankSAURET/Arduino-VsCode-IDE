@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## Version 2026.12.1
+
+- Date de publication : prochaine publication
+
+### Modification
+
+- **L'analyse IntelliSense ne compile plus le croquis.** arduino-cli ne fait que détecter les bibliothèques et écrire la base de compilation (`compile_commands.json`), où l'extension relit la commande du croquis. L'analyse lancée au changement de croquis, de carte ou d'options est plus courte et n'occupe plus le processeur (gain marqué sur ESP32), et elle ne vide plus le cache : la vérification suivante reste rapide. Repris du [fork communautaire](https://github.com/vscode-arduino/vscode-arduino) ([#99](https://github.com/vscode-arduino/vscode-arduino/pull/99))
+
+### Correction
+
+- **IntelliSense se met à jour même quand arduino-cli reprend le croquis de son cache.** La compilation n'affichait alors aucune commande et la configuration restait inchangée ; elle est désormais relue dans la base de compilation ([#180](https://github.com/vscode-arduino/vscode-arduino/pull/180))
+- **ESP32 : la macro `ARDUINO_CORE_BUILD` n'atteint plus le croquis** dans IntelliSense (extension C/C++ et clangd). Sur la Nano ESP32, elle désactivait la renumérotation des broches
+
 ## Version 2026.12.0
 
 - Date de publication : 18 décembre 2026
