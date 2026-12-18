@@ -21,6 +21,7 @@
   "arduino.command.showLibraryManager": "Arduino: Library Manager",
   "arduino.command.showExamples": "Arduino: Examples",
   "arduino.command.showHome": "Arduino: Home Panel",
+  "arduino.command.reportProblem": "Arduino: Report a problem",
 
   "arduino.view.container.title": "Arduino",
   "arduino.view.welcome": "Quick Access",

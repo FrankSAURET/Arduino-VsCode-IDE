@@ -39,6 +39,9 @@ import { arduinoChannel } from "./common/outputChannel";
 import { listSerialPorts } from "./common/portList";
 import * as Logger from "./logger/logger";
 const usbDetectorModule = impor("./serialmonitor/usbDetector") as typeof import ("./serialmonitor/usbDetector");
+const signalerModule = impor("./signaler/signaler") as typeof import ("./signaler/signaler");
+// Suivi d'un jour après un rapport « Signaler un problème » : chaque commande passe par commande().
+import { commande, initialiserSuivi } from "./signaler/suivi";
 
 type ArduinoContentProviderInstance = InstanceType<typeof arduinoContentProviderModule.ArduinoContentProvider>;
 
@@ -57,6 +60,7 @@ const TELEPLOT_MARKETPLACE_URL =
 
 export async function activate(context: vscode.ExtensionContext) {
     setExtensionContext(context);
+    initialiserSuivi(context);
     Logger.configure(context);
     const pendingBoardSelectionKey = "arduino.pendingBoardSelectionPath";
     const showHomeOnActivateKey = "arduino.showHomeOnActivate";
@@ -286,7 +290,7 @@ export async function activate(context: vscode.ExtensionContext) {
         }
     };
     const registerArduinoCommand = (command: string, commandBody: (...args: any[]) => any, getUserData?: () => any): number => {
-        return context.subscriptions.push(vscode.commands.registerCommand(command, async (...args: any[]) => {
+        return context.subscriptions.push(commande(command, async (...args: any[]) => {
             if (!arduinoContextModule.default.initialized) {
                 await arduinoActivatorModule.default.activate();
             }
@@ -325,12 +329,12 @@ export async function activate(context: vscode.ExtensionContext) {
     };
 
     const registerNonArduinoCommand = (command: string, commandBody: (...args: any[]) => any, getUserData?: () => any): number => {
-        return context.subscriptions.push(vscode.commands.registerCommand(command, async (...args: any[]) => {
+        return context.subscriptions.push(commande(command, async (...args: any[]) => {
             await commandExecution(command, commandBody, args, getUserData);
         }));
     };
 
-    context.subscriptions.push(vscode.commands.registerCommand("arduino.initialize", async () => {
+    context.subscriptions.push(commande("arduino.initialize", async () => {
         const projectFolder = await deviceContext.initialize();
         if (!projectFolder) {
             return;
@@ -339,7 +343,7 @@ export async function activate(context: vscode.ExtensionContext) {
         await context.globalState.update(showHomeOnActivateKey, true);
         await vscode.commands.executeCommand("vscode.openFolder", vscode.Uri.file(projectFolder), false);
     }));
-    context.subscriptions.push(vscode.commands.registerCommand("arduino.openProjectFolder", async () => {
+    context.subscriptions.push(commande("arduino.openProjectFolder", async () => {
         await applyConfiguredArduinoTheme();
         const folderPath = await deviceContext.openProjectFolder();
         if (!folderPath) {
@@ -586,8 +590,8 @@ export async function activate(context: vscode.ExtensionContext) {
         }
     });
 
-    context.subscriptions.push(vscode.commands.registerCommand("arduino.openSerialTracer", openSerialTracer));
-    context.subscriptions.push(vscode.commands.registerCommand("arduino.openSerialMonitor", async () => {
+    context.subscriptions.push(commande("arduino.openSerialTracer", openSerialTracer));
+    context.subscriptions.push(commande("arduino.openSerialMonitor", async () => {
         try {
             await vscode.commands.executeCommand("vscode-serial-monitor.monitor0.focus");
         } catch {
@@ -733,25 +737,25 @@ export async function activate(context: vscode.ExtensionContext) {
     }
     Logger.traceInfo("end-activate-extension");
 
-    context.subscriptions.push(vscode.commands.registerCommand("arduino.showBoardManager", async () => {
+    context.subscriptions.push(commande("arduino.showBoardManager", async () => {
         if (!arduinoContextModule.default.initialized) {
             await arduinoActivatorModule.default.activate();
         }
         await safeOpenHomePanel("boardmanager");
     }));
-    context.subscriptions.push(vscode.commands.registerCommand("arduino.showLibraryManager", async () => {
+    context.subscriptions.push(commande("arduino.showLibraryManager", async () => {
         if (!arduinoContextModule.default.initialized) {
             await arduinoActivatorModule.default.activate();
         }
         await safeOpenHomePanel("librarymanager");
     }));
-    context.subscriptions.push(vscode.commands.registerCommand("arduino.showBoardConfig", async () => {
+    context.subscriptions.push(commande("arduino.showBoardConfig", async () => {
         if (!arduinoContextModule.default.initialized) {
             await arduinoActivatorModule.default.activate();
         }
         await safeOpenHomePanel("boardConfig");
     }));
-    context.subscriptions.push(vscode.commands.registerCommand("arduino.showExamples", async (forceRefresh: boolean = false) => {
+    context.subscriptions.push(commande("arduino.showExamples", async (forceRefresh: boolean = false) => {
         vscode.commands.executeCommand("setContext", "vscode-arduino:showExampleExplorer", true);
         if (!arduinoContextModule.default.initialized) {
             await arduinoActivatorModule.default.activate();
@@ -761,9 +765,10 @@ export async function activate(context: vscode.ExtensionContext) {
         }
         await safeOpenHomePanel("examples");
     }));
-    context.subscriptions.push(vscode.commands.registerCommand("arduino.showHome", async () => {
+    context.subscriptions.push(commande("arduino.showHome", async () => {
         await safeOpenHomePanel();
     }));
+    context.subscriptions.push(commande("arduino.reportProblem", () => signalerModule.SignalerPanel.show(context)));
 
     context.subscriptions.push(quickAccessTreeView.onDidChangeVisibility((e) => {
         if (e.visible) {

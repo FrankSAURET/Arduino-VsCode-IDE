@@ -393,6 +393,7 @@ export class ArduinoHomePanel {
             welcomeHint: vscode.l10n.t("Use the toolbar on the left to navigate between views, or {0} → \"Arduino\" to access all commands.", "Ctrl+Shift+P"),
             settingsTitle: vscode.l10n.t("Settings"),
             openInVsCodeSettings: vscode.l10n.t("Open in VS Code Settings"),
+            reportProblem: vscode.l10n.t("Report a problem"),
             // Settings groups
             groupGeneralPaths: vscode.l10n.t("General / Paths"),
             groupBuildUpload: vscode.l10n.t("Build & Upload"),
@@ -692,6 +693,18 @@ export class ArduinoHomePanel {
             font-family: var(--vscode-font-family);
             cursor: pointer;
         }
+        .settings-header-actions {
+            display: flex;
+            gap: 8px;
+        }
+        /* « Signaler un problème » : bouton principal, pour être vu en premier. */
+        .settings-header-btn.report {
+            background: var(--vscode-button-background, #0e639c);
+            color: var(--vscode-button-foreground, #fff);
+        }
+        .settings-header-btn.report:hover {
+            background: var(--vscode-button-hoverBackground, #1177bb);
+        }
         .settings-header-btn:hover {
             background: var(--vscode-button-secondaryHoverBackground, #45494e);
         }
@@ -954,7 +967,10 @@ export class ArduinoHomePanel {
         <div class="settings-panel" id="settings" style="display:none;">
             <div class="settings-header">
                 <h2>${t.settingsTitle}</h2>
-                <button class="settings-header-btn" id="openNativeSettings">${t.openInVsCodeSettings}</button>
+                <div class="settings-header-actions">
+                    <button class="settings-header-btn report" id="reportProblem">${t.reportProblem}</button>
+                    <button class="settings-header-btn" id="openNativeSettings">${t.openInVsCodeSettings}</button>
+                </div>
             </div>
 
             <!-- General / Paths -->
@@ -1496,6 +1512,11 @@ export class ArduinoHomePanel {
             // Open native settings
             document.getElementById('openNativeSettings').addEventListener('click', function() {
                 vscode.postMessage({ command: 'executeCommand', id: 'workbench.action.openSettings', args: 'arduino' });
+            });
+
+            // Signaler un problème (src/signaler/signaler.ts)
+            document.getElementById('reportProblem').addEventListener('click', function() {
+                vscode.postMessage({ command: 'executeCommand', id: 'arduino.reportProblem' });
             });
 
             // Rail view buttons

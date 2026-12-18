@@ -6,6 +6,21 @@
 4. ⬜ ESP32 3.x IntelliSense (v2026.11.1.48) : sur un poste avec le cœur esp32 3.x, régénérer IntelliSense (Ctrl+Alt+I) et vérifier `includePath` (en-têtes ESP-IDF), `forcedInclude` et `cppStandard` de `c_cpp_properties.json`. À faire avec l'item 1.
 5. ⏳ Avertissement DEP0190 : même correctif à reporter dans `scripts/publier.mjs` (et `package.mjs` s'il existe) des trois autres extensions de Frank (script commun), chacune dans sa propre session.
 6. ⬜ Croquis `.pde` (v2026.11.1.51) : ouvrir un dossier contenant seulement un `.pde`, vérifier coloration, boutons de la barre d'éditeur, vérification, téléversement et IntelliSense.
+7. ⬜ Signaler un problème (v2026.11.1.52) : Paramètres → bouton *Signaler un problème*, « Enregistrer une copie… » puis lire le zip ; envoi réel → mail reçu avec sujet `[Kablix 2026.11.1] [Arduino] …` ; canal « Arduino — suivi » présent dans la sortie après l'envoi.
+8. ⏳ Script de réception partagé avec Kablix : le sujet et le corps du mail disent « Kablix ». À faire dans une session Kablix : `outils/signaler-probleme/Code.gs` lit le champ `produit` (déjà envoyé par cette extension) pour le sujet, le nom du zip et le corps, puis nouvelle version du déploiement (URL inchangée).
+9. ⏳ Veille du fork communautaire : #180 (13/12/2026, repli sur `compile_commands.json` quand arduino-cli réutilise le croquis en cache) à examiner.
+
+
+# v2026.11.1.52 — Bouton « Signaler un problème » repris de Kablix
+
+1. ✅ **Nouveau dossier [src/signaler/](src/signaler/)**, repris de Kablix et mis au style du projet : [anonymiser.ts](src/signaler/anonymiser.ts) (identifiants du poste + motifs génériques, marqueurs neutres), [rapport.ts](src/signaler/rapport.ts) (session de journaux courante et précédente, zip écrit avec zlib, sans dépendance), [suivi.ts](src/signaler/suivi.ts) (journal « Arduino — suivi » 24 h après un envoi), [signaler.ts](src/signaler/signaler.ts) (fenêtre, envoi, enregistrement).
+2. ✅ **Dépersonnalisation** : compte, machine, domaine, `machineId`/`sessionId`, nom et mail git, dossiers du projet et du croquis, et en plus de Kablix les **noms donnés aux ports** (`getUserPortNames`). Dossiers Arduino techniques (`arduino15`, `packages`, `hardware`, `sketchbook`…) gardés pour le diagnostic.
+3. ✅ **Pièces jointes** (case cochée) : `.vscode/arduino.yaml` et les sources du dossier du croquis (`.ino .pde .h .hpp .c .cpp .s`, sans sous-dossiers, 40 fichiers / 2 Mo au plus), modifications non enregistrées comprises. Fiche : versions, système, Kablix présent ou non, carte et port.
+4. ✅ **Suivi des actions** : les 11 `registerCommand` d'[extension.ts](src/extension.ts) passent par `commande()` (▶/✓/✗, durée, erreur, seulement pendant les 24 h). `initialiserSuivi` en tête d'`activate`.
+5. ✅ **Envoi** au script Apps Script de Kablix (même URL) : champ `produit: "Arduino VsCode IDE"`, résumé préfixé `[Arduino]`. Le script n'accepte qu'un zip contenant `rapport.txt` sans exécutable : nos noms passent.
+6. ✅ **Bouton** en tête de la page Paramètres du panneau d'accueil ([arduinoHomePanel.ts](src/arduino/arduinoHomePanel.ts)), style bouton principal ; commande `arduino.reportProblem` aussi dans la palette. Traductions FR dans [bundle.l10n.fr.json](l10n/bundle.l10n.fr.json) et [package.nls.fr.json](package.nls.fr.json).
+7. ✅ **Tests [signaler.test.ts](test/signaler.test.ts)** : 8/8 (`npx mocha --ui tdd out/test/signaler.test.js`), zip relu octet par octet. Essai réel sur les journaux VS Code du poste : 171 journaux, 506 Ko, 0 identifiant en clair, zip validé par `zipfile` de Python.
+8. ✅ `npm run build:ext` et `npm run lint` passent.
 
 
 # v2026.11.1.51 — Fichiers .pde traités comme les .ino
