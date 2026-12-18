@@ -12,6 +12,16 @@
 10. ⬜ Renommer en .ino (v2026.11.1.53) : clic droit sur un `.pde` (explorateur, onglet) → *Arduino : Renommer le croquis en .ino* ; onglet ouvert conservé, Ctrl+Z annule, `arduino.yaml` (`sketch`) mis à jour ; refus si le `.ino` existe déjà.
 11. ⬜ Journal des actions (v2026.11.1.54) : *Signaler un problème* → *Voir le journal* ouvre `actions-<date>.log` (ligne « Session ouverte », puis une ligne par commande lancée) ; « Enregistrer une copie… » case décochée → aucun `journaux/actions/` dans le zip, case cochée → présent. Effacement : renommer un fichier en `actions-20261201T000000.log` puis relancer VS Code → disparu.
 12. ✅ Même journal dans Kablix : fait par un Claude lancé dans son dossier (Kablix `abe187b`, v2026.12.2.353, recette ⬜ dans son todo).
+13. ⬜ Bibliothèques du dossier supplémentaire (v2026.11.1.55) : sur le poste élève, *Gestionnaire de bibliothèques* → filtre *Installées* → les bibliothèques du `arduino.customLibraryPath` apparaissent ; compiler un croquis qui en utilise une (sortie verbeuse : `--libraries <dossier>`).
+
+
+# v2026.11.1.55 — Filtre « Installées » vide avec un dossier de bibliothèques personnalisé
+
+1. ✅ **Cause** : [libraryManager.ts](src/arduino/libraryManager.ts) ne parcourait que `<carnet>/libraries` et les bibliothèques des cartes, jamais `arduino.customLibraryPath`. Les bibliothèques rangées là n'étaient pas marquées `installed` → filtre vide.
+2. ✅ **`resolveCustomLibraries`** (export de [libraryManager.ts](src/arduino/libraryManager.ts)) : bibliothèque seule (`library.properties` ou `.h` à la racine ou dans `src`), carnet (sous-dossier `libraries`) ou dossier de bibliothèques. Parcours sauté s'il désigne déjà `<carnet>/libraries`.
+3. ✅ **Accesseur `customLibraryPath`** dans [arduinoSettings.ts](src/arduino/arduinoSettings.ts) : chemin relatif résolu depuis la racine de l'espace de travail.
+4. ✅ **Compilation** ([arduino.ts](src/arduino/arduino.ts)) : `--libraries` pour un dossier, `--library` pour une bibliothèque seule (l'ancien `--library` systématique ignorait un dossier de bibliothèques).
+5. ✅ `tsc --noEmit` et `npm run lint` passent.
 
 
 # v2026.11.1.54 — Journal des actions tenu à chaque session, joint sur demande

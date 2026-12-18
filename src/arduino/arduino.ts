@@ -28,7 +28,7 @@ import { ExampleManager } from "./exampleManager";
 import { AnalysisManager,
          isCompilerParserEnabled,
          makeCompilerParserContext } from "./intellisense";
-import { LibraryManager } from "./libraryManager";
+import { LibraryManager, resolveCustomLibraries } from "./libraryManager";
 import { askAfterNoResponse,
          ensureUploadPort,
          isBoardNotRespondingLine,
@@ -709,9 +709,15 @@ export class ArduinoApp {
         const isCompileMode = buildMode !== BuildMode.CliUpload && buildMode !== BuildMode.CliUploadProgrammer;
 
         // Issue #50: Support custom library path
-        const customLibraryPath = VscodeSettings.getInstance().customLibraryPath;
-        if (isCompileMode && customLibraryPath) {
-            args.push("--library", customLibraryPath);
+        // --library = une seule bibliothèque ; --libraries = dossier qui en contient plusieurs.
+        // L'ancien --library systématique ignorait un dossier de bibliothèques.
+        const custom = resolveCustomLibraries(this._settings.customLibraryPath);
+        if (isCompileMode && custom) {
+            if (custom.single) {
+                args.push("--library", path.join(custom.root, custom.single));
+            } else {
+                args.push("--libraries", custom.root);
+            }
         }
 
         if (!ArduinoWorkspace.rootPath) {

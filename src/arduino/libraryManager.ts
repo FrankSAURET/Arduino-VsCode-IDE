@@ -28,6 +28,37 @@ export interface ILibrary {
     supported: boolean;
 }
 
+/** Une bibliothèque seule se reconnaît à son library.properties ou à des en-têtes à sa racine / dans src. */
+export function isSingleLibraryFolder(dir: string): boolean {
+    if (util.fileExistsSync(path.join(dir, "library.properties"))) {
+        return true;
+    }
+    const hasHeader = (d: string) => util.directoryExistsSync(d)
+        && fs.readdirSync(d).some((f) => /\.(h|hpp)$/i.test(f));
+    return hasHeader(dir) || hasHeader(path.join(dir, "src"));
+}
+
+/**
+ * Interprète le dossier supplémentaire de bibliothèques :
+ * - bibliothèque seule → racine = dossier parent, single = son nom ;
+ * - carnet de croquis (contient libraries/) → racine = ce libraries ;
+ * - sinon → dossier de bibliothèques.
+ * undefined si vide ou inexistant.
+ */
+export function resolveCustomLibraries(customPath: string): { root: string, single?: string } | undefined {
+    if (!customPath || !util.directoryExistsSync(customPath)) {
+        return undefined;
+    }
+    if (isSingleLibraryFolder(customPath)) {
+        return { root: path.dirname(customPath), single: path.basename(customPath) };
+    }
+    const nested = path.join(customPath, "libraries");
+    if (util.directoryExistsSync(nested)) {
+        return { root: nested };
+    }
+    return { root: customPath };
+}
+
 export class LibraryManager {
     private _libraryMap: Map<string, ILibrary>;
 
@@ -64,7 +95,14 @@ export class LibraryManager {
         // Load default Arduino libraries from Arduino installation package.
         await this.loadInstalledLibraries(this._settings.defaultLibPath, true);
         // Load manually installed libraries.
-        await this.loadInstalledLibraries(path.join(this._settings.sketchbookPath, "libraries"), false);
+        const sketchbookLibs = path.join(this._settings.sketchbookPath, "libraries");
+        await this.loadInstalledLibraries(sketchbookLibs, false);
+        // Dossier supplémentaire (réglage arduino.customLibraryPath) : sans ce parcours, le filtre
+        // « Installées » restait vide sur les postes où les bibliothèques n'y sont rangées que là.
+        const custom = resolveCustomLibraries(this._settings.customLibraryPath);
+        if (custom && path.resolve(custom.root).toLowerCase() !== path.resolve(sketchbookLibs).toLowerCase()) {
+            await this.loadInstalledLibraries(custom.root, false, custom.single);
+        }
         // Load libraries from installed board packages.
         const builtinLibs = await this.loadBoardLibraries();
         this._libraries = Array.from(this._libraryMap.values());
@@ -90,12 +128,12 @@ export class LibraryManager {
         });
     }
 
-    private async loadInstalledLibraries(libRoot: string, isBuiltin: boolean) {
+    private async loadInstalledLibraries(libRoot: string, isBuiltin: boolean, onlyDir?: string) {
         if (!util.directoryExistsSync(libRoot)) {
             return;
         }
 
-        const installedLibDirs = util.filterJunk(util.readdirSync(libRoot, true));
+        const installedLibDirs = onlyDir ? [onlyDir] : util.filterJunk(util.readdirSync(libRoot, true));
         for (const libDir of installedLibDirs) {
             let sourceLib = null;
             if (util.fileExistsSync(path.join(libRoot, libDir, "library.properties"))) {

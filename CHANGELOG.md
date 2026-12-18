@@ -12,6 +12,10 @@ All notable changes to this project will be documented in this file.
 - **Bouton *Signaler un problème* en tête de la page Paramètres** (aussi dans la palette : *Arduino : Signaler un problème*). On décrit le problème ; partent avec la description les journaux de VS Code de la session en cours et de la précédente (sortie Arduino comprise) et, si la case est cochée, les fichiers sources du croquis et `.vscode/arduino.yaml`. Tout est anonymisé avant l'envoi : noms d'utilisateur et d'ordinateur, noms de dossiers, noms donnés aux ports, adresses mail, IP et MAC sont remplacés. *Enregistrer une copie…* permet de voir exactement ce qui part
 - **Journal des actions, joint au signalement sur demande.** À chaque démarrage de VS Code, l'extension consigne ses propres actions (commandes lancées, durée, erreurs ; rien du contenu des fichiers ni du port série) dans un journal par session, jamais écrit au-delà de 24 heures. Les journaux de plus de 24 heures sont effacés automatiquement au démarrage suivant. Le journal reste sur l'ordinateur : il ne part avec un signalement que si la case *Joindre le journal des actions* est cochée, et *Voir le journal* l'affiche avant
 
+### Correction
+
+- **Le filtre *Installées* du gestionnaire de bibliothèques voit le *Répertoire supplémentaire pour les bibliothèques*** (`arduino.customLibraryPath`). Ce dossier n'était pas parcouru : sur un poste où les bibliothèques n'étaient rangées que là (poste élève, dossier partagé), la liste restait vide. Le réglage accepte un dossier de bibliothèques, une bibliothèque seule ou un carnet de croquis contenant `libraries` ; un chemin relatif part du dossier ouvert. À la compilation, un dossier de bibliothèques est désormais transmis comme tel au CLI (auparavant, seule une bibliothèque isolée était reconnue)
+
 ### Retiré
 
 - **Réglage *Ouvrir les fichiers PDE* (`arduino.openPDEFiletype`)** : il était censé renommer d'office chaque `.pde` ouvert en `.ino`, n'avait jamais d'effet, et n'a plus d'objet puisque les `.pde` sont pris en charge tels quels. Le renommage se fait désormais à la demande (voir plus haut)

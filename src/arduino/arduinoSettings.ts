@@ -26,6 +26,7 @@ export interface IArduinoSettings {
     preferences: Map<string, string>;
     analyzeOnSettingChange: boolean;
     usableCli: boolean;
+    customLibraryPath: string;
     reloadPreferences(): void;
 }
 
@@ -189,6 +190,21 @@ export class ArduinoSettings implements IArduinoSettings {
 
     public get sketchbookPath() {
         return this._sketchbookPath;
+    }
+
+    /**
+     * Réglage arduino.customLibraryPath résolu : un chemin relatif part de la racine
+     * de l'espace de travail. Chaîne vide si non renseigné.
+     */
+    public get customLibraryPath(): string {
+        const raw = (VscodeSettings.getInstance().customLibraryPath || "").trim();
+        if (!raw) {
+            return "";
+        }
+        if (path.isAbsolute(raw) || !ArduinoWorkspace.rootPath) {
+            return path.normalize(raw);
+        }
+        return path.resolve(ArduinoWorkspace.rootPath, raw);
     }
 
     public get preferencePath() {
