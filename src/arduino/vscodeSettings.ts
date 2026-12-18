@@ -13,7 +13,6 @@ const configKeys = {
     LOG_LEVEL: "arduino.logLevel",
     CLEAR_OUTPUT_ON_START: "arduino.clearOutputOnBuild",
     AUTO_UPDATE_INDEX_FILES: "arduino.autoUpdateIndexFiles",
-    ALLOW_PDE_FILETYPE: "arduino.allowPDEFiletype",
     ENABLE_USB_DETECTION: "arduino.enableUSBDetection",
     CHECK_CLI_UPDATE: "arduino.checkCliUpdate",
     DISABLE_TESTING_OPEN: "arduino.disableTestingOpen",
@@ -43,7 +42,6 @@ export interface IVscodeSettings {
     logLevel: string;
     outputVerbosity: string;
     clearOutputOnBuild: boolean;
-    allowPDEFiletype: boolean;
     enableUSBDetection: boolean;
     checkCliUpdate: boolean;
     disableTestingOpen: boolean;
@@ -113,10 +111,6 @@ export class VscodeSettings implements IVscodeSettings {
 
     public get clearOutputOnBuild(): boolean {
         return this.getConfigValue<boolean>(configKeys.CLEAR_OUTPUT_ON_START);
-    }
-
-    public get allowPDEFiletype(): boolean {
-        return this.getConfigValue<boolean>(configKeys.ALLOW_PDE_FILETYPE);
     }
 
     public get enableUSBDetection(): boolean {

@@ -700,41 +700,33 @@ export async function activate(context: vscode.ExtensionContext) {
         }
     }));
 
-    const allowPDEFiletype = vscodeSettings.allowPDEFiletype;
-
-    if (allowPDEFiletype) {
-        // Renommage .pde -> .ino : les deux listeners ci-dessous peuvent se déclencher pour le
-        // même fichier ; le Set évite un double renameSync (ENOENT) et une double fermeture d'éditeur.
-        const pdeRenamesInProgress = new Set<string>();
-        const renamePdeToIno = async (document: vscode.TextDocument) => {
-            const fsPath = document.uri.fsPath;
-            if (!/\.pde$/.test(fsPath) || pdeRenamesInProgress.has(fsPath) || !fs.existsSync(fsPath)) {
-                return;
-            }
-            pdeRenamesInProgress.add(fsPath);
-            try {
-                const newFsName = fsPath.replace(/\.pde$/, ".ino");
-                await vscode.commands.executeCommand("workbench.action.closeActiveEditor");
-                fs.renameSync(fsPath, newFsName);
-                await vscode.commands.executeCommand("vscode.open", vscode.Uri.file(newFsName));
-            } catch (error) {
-                Logger.traceError("renamePdeToIno", error);
-            } finally {
-                pdeRenamesInProgress.delete(fsPath);
-            }
-        };
-
-        context.subscriptions.push(vscode.workspace.onDidOpenTextDocument(async (document) => {
-            await renamePdeToIno(document);
-        }));
-
-        context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(async (editor) => {
-            if (!editor) {
-                return;
-            }
-            await renamePdeToIno(editor.document);
-        }));
-    }
+    // Renommage .pde -> .ino, uniquement à la demande : les .pde sont pris en charge tels quels.
+    // Argument : fichier cliqué dans l'explorateur ; sinon, éditeur actif.
+    registerNonArduinoCommand("arduino.renameSketchToIno", async (resource?: vscode.Uri) => {
+        const source = resource instanceof vscode.Uri ? resource : vscode.window.activeTextEditor?.document.uri;
+        if (!source || source.scheme !== "file" || !/\.pde$/i.test(source.fsPath)) {
+            vscode.window.showWarningMessage(vscode.l10n.t("Select a .pde sketch to rename."));
+            return;
+        }
+        const target = vscode.Uri.file(source.fsPath.replace(/\.pde$/i, ".ino"));
+        if (fs.existsSync(target.fsPath)) {
+            vscode.window.showErrorMessage(vscode.l10n.t("Cannot rename: {0} already exists.", path.basename(target.fsPath)));
+            return;
+        }
+        // WorkspaceEdit : VS Code garde les éditeurs ouverts (même non enregistrés) et permet l'annulation.
+        const edit = new vscode.WorkspaceEdit();
+        edit.renameFile(source, target, { overwrite: false });
+        if (!await vscode.workspace.applyEdit(edit)) {
+            vscode.window.showErrorMessage(vscode.l10n.t("Cannot rename {0}.", path.basename(source.fsPath)));
+            return;
+        }
+        // arduino.yaml désignait ce .pde comme croquis principal : on suit le renommage.
+        const root = ArduinoWorkspace.rootPath;
+        const sketch = deviceContext.sketch;
+        if (root && sketch && path.resolve(root, sketch).toLowerCase() === source.fsPath.toLowerCase()) {
+            deviceContext.sketch = sketch.replace(/\.pde$/i, ".ino");
+        }
+    });
     Logger.traceInfo("end-activate-extension");
 
     context.subscriptions.push(commande("arduino.showBoardManager", async () => {

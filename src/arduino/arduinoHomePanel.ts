@@ -168,7 +168,7 @@ export class ArduinoHomePanel {
             "clearOutputOnBuild", "logLevel", "additionalUrls",
             "disableIntelliSenseAutoGen", "analyzeOnOpen", "analyzeOnSettingChange",
             "theme", "enableUSBDetection", "checkCliUpdate", "teleplotOpenMode",
-            "openPDEFiletype", "skipHeaderProvider", "ignoreBoards",
+            "skipHeaderProvider", "ignoreBoards",
         ];
         for (const key of vscodeKeys) {
             vscodeSettings[key] = config.get(key);
@@ -434,8 +434,6 @@ export class ArduinoHomePanel {
             sTeleplotNewTab: vscode.l10n.t("New tab"),
             sTeleplotNewPanel: vscode.l10n.t("New panel"),
             sTeleplotSplitRight: vscode.l10n.t("Split right"),
-            sOpenPde: vscode.l10n.t("Open PDE Files"),
-            sOpenPdeDesc: vscode.l10n.t("Allow opening legacy .pde sketches"),
             sDisableHeaderProvider: vscode.l10n.t("Disable Header Provider"),
             sDisableHeaderProviderDesc: vscode.l10n.t("Do not offer #include auto-completion"),
             sIgnoreBoards: vscode.l10n.t("Ignored Boards"),
@@ -1160,17 +1158,6 @@ export class ArduinoHomePanel {
             <!-- Advanced -->
             <div class="settings-group">
                 <h3>${t.groupAdvanced}</h3>
-                <div class="settings-item">
-                    <div class="settings-item-info">
-                        <div class="settings-item-label">${t.sOpenPde}</div>
-                        <div class="settings-item-desc">${t.sOpenPdeDesc}</div>
-                        <div class="settings-item-key">arduino.openPDEFiletype</div>
-                    </div>
-                    <div class="settings-item-control">
-                        <input class="settings-checkbox" type="checkbox" data-scope="vscode" data-key="openPDEFiletype" />
-                        <span class="settings-saved">✓</span>
-                    </div>
-                </div>
                 <div class="settings-item">
                     <div class="settings-item-info">
                         <div class="settings-item-label">${t.sDisableHeaderProvider}</div>

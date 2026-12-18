@@ -8,8 +8,12 @@ All notable changes to this project will be documented in this file.
 
 ### Nouveauté
 
-- **Les croquis `.pde` (Arduino d'avant 1.0) sont traités comme les `.ino`.** Coloration syntaxique Arduino, boutons *Vérifier*, *Téléverser*, moniteur et traceur série dans la barre de l'éditeur, activation de l'extension à l'ouverture d'un dossier qui en contient, détection du croquis principal et IntelliSense (clangd compris)
+- **Les croquis `.pde` (Arduino d'avant 1.0) sont traités comme les `.ino`.** Coloration syntaxique Arduino, boutons *Vérifier*, *Téléverser*, moniteur et traceur série dans la barre de l'éditeur, activation de l'extension à l'ouverture d'un dossier qui en contient, détection du croquis principal et IntelliSense (clangd compris). Pour passer un ancien croquis au format actuel, clic droit sur le fichier (explorateur ou onglet) → *Arduino : Renommer le croquis en .ino* ; `arduino.yaml` suit le nouveau nom
 - **Bouton *Signaler un problème* en tête de la page Paramètres** (aussi dans la palette : *Arduino : Signaler un problème*). On décrit le problème ; partent avec la description les journaux de VS Code de la session en cours et de la précédente (sortie Arduino comprise) et, si la case est cochée, les fichiers sources du croquis et `.vscode/arduino.yaml`. Tout est anonymisé avant l'envoi : noms d'utilisateur et d'ordinateur, noms de dossiers, noms donnés aux ports, adresses mail, IP et MAC sont remplacés. *Enregistrer une copie…* permet de voir exactement ce qui part. Après un envoi, l'extension note pendant 24 heures chacune de ses commandes (durée, erreur) dans la sortie *Arduino — suivi*, qui reste sur l'ordinateur et ne part qu'avec un rapport suivant
+
+### Retiré
+
+- **Réglage *Ouvrir les fichiers PDE* (`arduino.openPDEFiletype`)** : il était censé renommer d'office chaque `.pde` ouvert en `.ino`, n'avait jamais d'effet, et n'a plus d'objet puisque les `.pde` sont pris en charge tels quels. Le renommage se fait désormais à la demande (voir plus haut)
 
 ## Version 2026.11.1
 

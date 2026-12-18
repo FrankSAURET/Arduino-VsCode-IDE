@@ -9,6 +9,15 @@
 7. ⬜ Signaler un problème (v2026.11.1.52) : Paramètres → bouton *Signaler un problème*, « Enregistrer une copie… » puis lire le zip ; envoi réel → mail reçu avec sujet `[Kablix 2026.11.1] [Arduino] …` ; canal « Arduino — suivi » présent dans la sortie après l'envoi.
 8. ⏳ Script de réception partagé avec Kablix : le sujet et le corps du mail disent « Kablix ». À faire dans une session Kablix : `outils/signaler-probleme/Code.gs` lit le champ `produit` (déjà envoyé par cette extension) pour le sujet, le nom du zip et le corps, puis nouvelle version du déploiement (URL inchangée).
 9. ⏳ Veille du fork communautaire : #180 (13/12/2026, repli sur `compile_commands.json` quand arduino-cli réutilise le croquis en cache) à examiner.
+10. ⬜ Renommer en .ino (v2026.11.1.53) : clic droit sur un `.pde` (explorateur, onglet) → *Arduino : Renommer le croquis en .ino* ; onglet ouvert conservé, Ctrl+Z annule, `arduino.yaml` (`sketch`) mis à jour ; refus si le `.ino` existe déjà.
+
+
+# v2026.11.1.53 — Renommage .pde → .ino à la demande, réglage mort retiré
+
+1. ✅ **Retiré** le réglage `arduino.openPDEFiletype` ([package.json](package.json), deux `package.nls`), sa case dans le panneau d'accueil ([arduinoHomePanel.ts](src/arduino/arduinoHomePanel.ts), libellés et clé de la liste) et la clé lue à tort `allowPDEFiletype` ([vscodeSettings.ts](src/arduino/vscodeSettings.ts)). Le renommage automatique d'[extension.ts](src/extension.ts) ne se déclenchait jamais (nom de clé différent) et aurait aussi renommé les `.pde` Processing.
+2. ✅ **Nouvelle commande `arduino.renameSketchToIno`** : `WorkspaceEdit.renameFile` (onglets gardés, annulable), refus si la cible existe, `deviceContext.sketch` suivi si `arduino.yaml` désignait ce fichier. Menus : `explorer/context`, `editor/title/context`, palette, tous limités à `resourceExtname == .pde`.
+3. ✅ Traductions FR : titre dans [package.nls.fr.json](package.nls.fr.json), 3 messages dans [bundle.l10n.fr.json](l10n/bundle.l10n.fr.json) (2 anciennes chaînes retirées).
+4. ✅ `npm run build:ext` et `npm run lint` passent.
 
 
 # v2026.11.1.52 — Bouton « Signaler un problème » repris de Kablix

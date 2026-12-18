@@ -20,6 +20,7 @@
   "arduino.command.showBoardManager": "Arduino: Board Manager",
   "arduino.command.showLibraryManager": "Arduino: Library Manager",
   "arduino.command.showExamples": "Arduino: Examples",
+  "arduino.command.renameSketchToIno": "Arduino: Rename sketch to .ino",
   "arduino.command.showHome": "Arduino: Home Panel",
   "arduino.command.reportProblem": "Arduino: Report a problem",
 
@@ -41,7 +42,6 @@
   "arduino.configuration.additionalUrls.description": "Additional URLs for 3rd party packages.",
   "arduino.configuration.portNames.description": "Custom names for serial ports, keyed by port address (for example \"COM5\": \"Joy-IT ARD-One-C\"). Useful for boards with a generic USB-to-serial chip, which cannot be identified automatically.",
   "arduino.configuration.clearOutputOnBuild.description": "Clear the output logs before uploading or verifying.",
-  "arduino.configuration.openPDEFiletype.description": "Allow VSCode Arduino to open PDE sketches, from pre-1.0.0 versions of Arduino",
   "arduino.configuration.enableUSBDetection.description": "USB Detection is currently not working",
   "arduino.configuration.checkCliUpdate.description": "Check for a newer Arduino CLI at startup (one request to api.github.com, which exposes your IP address to GitHub). Disable to prevent it.",
   "arduino.configuration.debugger.gdbPort.description": "TCP port used by OpenOCD to expose the GDB server (default: 3333). Change if the port is already in use.",
