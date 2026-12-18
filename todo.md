@@ -13,6 +13,13 @@
 11. ⬜ Journal des actions (v2026.11.1.54) : *Signaler un problème* → *Voir le journal* ouvre `actions-<date>.log` (ligne « Session ouverte », puis une ligne par commande lancée) ; « Enregistrer une copie… » case décochée → aucun `journaux/actions/` dans le zip, case cochée → présent. Effacement : renommer un fichier en `actions-20261201T000000.log` puis relancer VS Code → disparu.
 12. ✅ Même journal dans Kablix : fait par un Claude lancé dans son dossier (Kablix `abe187b`, v2026.12.2.353, recette ⬜ dans son todo).
 13. ⬜ Bibliothèques du dossier supplémentaire (v2026.11.1.55) : sur le poste élève, *Gestionnaire de bibliothèques* → filtre *Installées* → les bibliothèques du `arduino.customLibraryPath` apparaissent ; compiler un croquis qui en utilise une (sortie verbeuse : `--libraries <dossier>`).
+14. ⬜ Case journal cochée par défaut (v2026.11.1.56) : *Signaler un problème* → *Joindre le journal des actions* déjà cochée.
+15. 🔧 Même chose dans Kablix : Claude lancé dans son dossier (18/12/2026), résultat à vérifier.
+
+
+# v2026.11.1.56 — Journal des actions joint par défaut
+
+1. ✅ [signaler.ts](src/signaler/signaler.ts) : case *Joindre le journal des actions (24 dernières heures)* cochée par défaut (demande de Frank, 18/12/2026). CHANGELOG ajusté.
 
 
 # v2026.11.1.55 — Filtre « Installées » vide avec un dossier de bibliothèques personnalisé
