@@ -36,6 +36,7 @@
   "arduino.configuration.path.description": "Chemin du dossier contenant Arduino CLI. Laisser vide si `arduino-cli` est déjà dans le PATH du système. Exemple : 'C:\\tools\\arduino-cli' sous Windows, '/usr/local/bin' sous macOS, '/home/$user/bin' sous Linux. (Nécessite un redémarrage après modification)",
   "arduino.configuration.commandPath.description": "Nom de l'exécutable ou script d'encapsulation, relatif à `arduino.path`. Laisser vide pour utiliser le nom d'exécutable Arduino CLI par défaut de la plateforme. Exemple : 'arduino-cli.exe' sous Windows ou 'arduino-cli' sous macOS/Linux. (Nécessite un redémarrage après modification)",
   "arduino.configuration.theme.description": "Thème appliqué automatiquement au démarrage d'un travail Arduino. Si le thème choisi est absent, l'extension propose d'installer l'extension Colored Theme.",
+  "arduino.configuration.autoApplyTheme.description": "Appliquer automatiquement le `#arduino.theme#` à l'ouverture d'un croquis (`.ino`) ou d'un projet Arduino. Décocher pour garder le thème VS Code actuel.",
   "arduino.configuration.theme.light.description": "Thème clair de l'extension Colored Theme.",
   "arduino.configuration.theme.dark.description": "Thème sombre de l'extension Colored Theme.",
   "arduino.configuration.theme.legacy.description": "Thème hérité du pack Arduino Theme Pack. Conservé pour compatibilité ; l'équivalent Colored Theme est préféré lorsqu'il est installé.",

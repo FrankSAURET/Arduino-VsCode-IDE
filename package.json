@@ -4,7 +4,7 @@
   "description": "CLI-based Arduino IDE with a user-friendly interface and full translation",
   "private": true,
   "version": "2026.12.0",
-  "buildNumber": "2026.12.0.59",
+  "buildNumber": "2026.12.0.60",
   "publisher": "electropol-fr",
   "preview": true,
   "engines": {
@@ -569,6 +569,11 @@
             "%arduino.configuration.theme.legacy.description%"
           ],
           "markdownDescription": "%arduino.configuration.theme.description%"
+        },
+        "arduino.autoApplyTheme": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%arduino.configuration.autoApplyTheme.description%"
         },
         "arduino.additionalUrls": {
           "type": "array",

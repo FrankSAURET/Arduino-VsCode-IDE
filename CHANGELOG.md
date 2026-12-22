@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## Version 2026.12.1
+
+- Date de publication : prochaine publication
+
+### Nouveauté
+
+- **Réglage *Thème automatique* (`arduino.autoApplyTheme`)**, coché par défaut : décoché, l'ouverture d'un croquis `.ino` ou d'un projet Arduino ne change plus le thème de VS Code. Aussi dans la page Paramètres, partie Interface
+
 ## Version 2026.12.0
 
 - Date de publication : 18 décembre 2026

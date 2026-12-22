@@ -167,7 +167,7 @@ export class ArduinoHomePanel {
             "path", "commandPath", "arduinoCliConfigFile", "customLibraryPath",
             "clearOutputOnBuild", "logLevel", "additionalUrls",
             "disableIntelliSenseAutoGen", "analyzeOnOpen", "analyzeOnSettingChange",
-            "theme", "enableUSBDetection", "checkCliUpdate", "teleplotOpenMode",
+            "theme", "autoApplyTheme", "enableUSBDetection", "checkCliUpdate", "teleplotOpenMode",
             "skipHeaderProvider", "ignoreBoards",
         ];
         for (const key of vscodeKeys) {
@@ -425,6 +425,8 @@ export class ArduinoHomePanel {
             sAnalyzeOnSettingChangeDesc: vscode.l10n.t("Re-run analysis when project settings change"),
             sArduinoTheme: vscode.l10n.t("Arduino Theme"),
             sArduinoThemeDesc: vscode.l10n.t("Theme to apply for Arduino views"),
+            sAutoApplyTheme: vscode.l10n.t("Automatic Theme"),
+            sAutoApplyThemeDesc: vscode.l10n.t("Apply the Arduino theme when a sketch is opened"),
             sUsbDetection: vscode.l10n.t("USB Detection"),
             sUsbDetectionDesc: vscode.l10n.t("Automatically detect boards plugged via USB"),
             sCheckCliUpdate: vscode.l10n.t("Check for Arduino CLI updates"),
@@ -1113,6 +1115,17 @@ export class ArduinoHomePanel {
                             <option value="Arduino light">Arduino light</option>
                             <option value="Arduino dark">Arduino dark</option>
                         </select>
+                        <span class="settings-saved">✓</span>
+                    </div>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-item-info">
+                        <div class="settings-item-label">${t.sAutoApplyTheme}</div>
+                        <div class="settings-item-desc">${t.sAutoApplyThemeDesc}</div>
+                        <div class="settings-item-key">arduino.autoApplyTheme</div>
+                    </div>
+                    <div class="settings-item-control">
+                        <input class="settings-checkbox" type="checkbox" data-scope="vscode" data-key="autoApplyTheme" />
                         <span class="settings-saved">✓</span>
                     </div>
                 </div>

@@ -8,6 +8,7 @@ const configKeys = {
     ARDUINO_PATH: "arduino.path",
     ARDUINO_COMMAND_PATH: "arduino.commandPath",
     ARDUINO_THEME: "arduino.theme",
+    AUTO_APPLY_THEME: "arduino.autoApplyTheme",
     TELEPLOT_OPEN_MODE: "arduino.teleplotOpenMode",
     ADDITIONAL_URLS: "arduino.additionalUrls",
     LOG_LEVEL: "arduino.logLevel",
@@ -37,6 +38,7 @@ export interface IVscodeSettings {
     arduinoPath: string;
     commandPath: string;
     arduinoTheme: string;
+    autoApplyTheme: boolean;
     teleplotOpenMode: string;
     additionalUrls: string[];
     logLevel: string;
@@ -77,6 +79,11 @@ export class VscodeSettings implements IVscodeSettings {
 
     public get arduinoTheme(): string {
         return this.getConfigValue<string>(configKeys.ARDUINO_THEME);
+    }
+
+    public get autoApplyTheme(): boolean {
+        // Absent = vrai : le thème reste appliqué par défaut
+        return this.getConfigValue<boolean>(configKeys.AUTO_APPLY_THEME) !== false;
     }
 
     public get teleplotOpenMode(): string {

@@ -15,6 +15,13 @@
 13. ✅ Case journal cochée par défaut (v2026.11.1.56) : *Signaler un problème* → *Joindre le journal des actions* déjà cochée.
 14. ✅ Même chose dans Kablix : fait par un Claude lancé dans son dossier (Kablix `693d836`, v2026.12.2.356, recette dans son todo).
 15. ⬜ Analyse en base seule (v2026.12.0.58) : supprimer `.vscode/c_cpp_properties.json`, Ctrl+Alt+I → la sortie Arduino montre `--only-compilation-database`, pas de `--clean`, aucune ligne `avr-g++ … .o`, puis « IntelliSense configuration updated » ; le fichier est recréé (includes des bibliothèques, `cppStandard`). Puis *Vérifier* : la compilation reprend le cache. Sur ESP32 (avec l'item 4) : `ARDUINO_CORE_BUILD` absent des `defines` ; en clangd, `-UARDUINO_CORE_BUILD` dans `.clangd`.
+16. ⬜ Thème automatique (v2026.12.0.60) : Paramètres → Interface → décocher *Thème automatique*, choisir un autre thème VS Code, ouvrir un `.ino` → le thème ne change pas ; recocher → le thème Arduino revient à l'ouverture suivante.
+
+# v2026.12.0.60 — Réglage `arduino.autoApplyTheme`
+
+1. ✅ **Nouveau réglage booléen `arduino.autoApplyTheme`** (vrai par défaut, [package.json](package.json)) : faux, `applyConfiguredArduinoTheme` ([extension.ts](src/extension.ts)) ne fait rien, aux cinq points d'appel (activation, changement d'éditeur, ouverture de dossier).
+2. ✅ Case dans la page Paramètres, partie Interface ([arduinoHomePanel.ts](src/arduino/arduinoHomePanel.ts)), portée globale.
+3. ✅ Traductions FR : `package.nls.fr.json`, `bundle.l10n.fr.json`.
 
 # v2026.12.0.59 — Flux de publication : `npm ci` sans scripts
 

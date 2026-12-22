@@ -159,6 +159,10 @@ export async function activate(context: vscode.ExtensionContext) {
         }
     };
     const applyConfiguredArduinoTheme = async () => {
+        // Réglage arduino.autoApplyTheme décoché : on ne touche pas au thème de l'utilisateur
+        if (!vscodeSettings.autoApplyTheme) {
+            return;
+        }
         await applyArduinoTheme(context, vscodeSettings.arduinoTheme);
     };
 

@@ -95,6 +95,8 @@
   "Re-run analysis when project settings change": "Relancer l'analyse quand les settings du projet changent",
   "Arduino Theme": "Thème Arduino",
   "Theme to apply for Arduino views": "Thème à appliquer pour les vues Arduino",
+  "Automatic Theme": "Thème automatique",
+  "Apply the Arduino theme when a sketch is opened": "Appliquer le thème Arduino à l'ouverture d'un croquis",
   "USB Detection": "Détection USB",
   "Automatically detect boards plugged via USB": "Détecter automatiquement les cartes branchées en USB",
   "Check for Arduino CLI updates": "Rechercher les mises à jour d'Arduino CLI",
